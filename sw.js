@@ -1,5 +1,5 @@
 // ★ 每次更新 App 時，把這裡的版本號改一下（例如 v5、v6）
-const CACHE_NAME = 'baby-feed-v6';
+const CACHE_NAME = 'baby-feed-v7';
 
 const ASSETS = [
   './',
@@ -33,14 +33,26 @@ self.addEventListener('activate', e => {
 
 // 網路請求：優先從網路拿最新版，失敗才用快取
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+  // 資料庫連線不經過快取
+  if (/(^|\.)firebasedatabase\.app$|(^|\.)firebaseio\.com$/.test(url.hostname)) return;
   e.respondWith(
-    fetch(e.request)
-      .then(networkRes => {
-        const clone = networkRes.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(e.request, clone));
-        return networkRes;
+    fetch(req)
+      .then(res => {
+        // 只存成功的回應，免得錯誤頁面蓋掉好的版本
+        if (res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(req, clone)).catch(() => {});
+        }
+        return res;
       })
-      .catch(() => caches.match(e.request))
+      .catch(() =>
+        caches.match(req, { ignoreSearch: req.mode === 'navigate' })
+          .then(hit => hit || (req.mode === 'navigate' ? caches.match('./index.html') : undefined))
+          .then(hit => hit || Response.error())
+      )
   );
 });
