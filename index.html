@@ -22,7 +22,7 @@
       --sky:#b8ddf0;--sky-deep:#4a9fc4;
       --text:#3d2c28;--text-soft:#8a6e6a;--white:#fff;
       --shadow:rgba(180,100,90,0.12);--radius:20px;--radius-sm:12px;
-      --breast-bg:#e8f4e8;--danger-bg:#fde8e8;--warn:#e07a00;--warn-bg:#fff3e0;
+      --breast-bg:#e8f4e8;--solid-bg:#fdf0d8;--solid-deep:#c98a1e;--danger-bg:#fde8e8;--warn:#e07a00;--warn-bg:#fff3e0;
     }
     @media (prefers-color-scheme: dark){
       :root{
@@ -30,7 +30,7 @@
         --sage:#5d7560;--sage-deep:#94c497;--lavender-deep:#b9a0e0;
         --text:#f4e7e3;--text-soft:#b8a29d;--white:#2a2221;
         --shadow:rgba(0,0,0,0.35);
-        --breast-bg:#2a3a2b;--danger-bg:#4a2626;--warn:#ffb060;--warn-bg:#4a3520;
+        --breast-bg:#2a3a2b;--solid-bg:#3d3320;--solid-deep:#f0b860;--danger-bg:#4a2626;--warn:#ffb060;--warn-bg:#4a3520;
       }
     }
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
@@ -130,6 +130,7 @@
     .record-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
     .record-icon.formula{background:var(--blush);}
     .record-icon.breast{background:var(--breast-bg);}
+    .record-icon.solid{background:var(--solid-bg);}
     .record-info{flex:1;min-width:0;}
     .record-time{font-family:'Nunito',sans-serif;font-size:16px;font-weight:800;color:var(--text);}
     .record-nth{font-size:11px;color:var(--text-soft);font-weight:500;margin-left:4px;}
@@ -137,6 +138,7 @@
     .record-amount{font-size:13px;font-weight:700;margin-top:2px;}
     .record-amount.formula{color:var(--rose-deep);}
     .record-amount.breast{color:var(--sage-deep);}
+    .record-amount.solid{color:var(--solid-deep);}
     .record-meta{font-size:12px;color:var(--text-soft);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .record-actions{display:flex;flex-direction:column;gap:6px;flex-shrink:0;}
     .btn-icon{width:34px;height:34px;border:none;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:transform 0.1s;}
@@ -147,10 +149,18 @@
     .empty-state p{font-size:14px;line-height:1.7;}
 
     /* ── FEED TYPE TOGGLE ── */
-    .feed-type-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px;}
+    .feed-type-toggle{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:4px;}
     .feed-type-btn{padding:12px;border:2px solid var(--blush);border-radius:var(--radius-sm);background:var(--white);font-size:14px;font-family:'Noto Sans TC',sans-serif;font-weight:700;color:var(--text-soft);cursor:pointer;text-align:center;transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:6px;}
     .feed-type-btn.active.formula{background:var(--blush);border-color:var(--rose-deep);color:var(--rose-deep);}
     .feed-type-btn.active.breast{background:var(--breast-bg);border-color:var(--sage-deep);color:var(--sage-deep);}
+    .feed-type-btn.active.solid{background:var(--solid-bg);border-color:var(--solid-deep);color:var(--solid-deep);}
+    .new-food-toggle{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;}
+    .new-food-toggle input{width:20px;height:20px;accent-color:var(--solid-deep);}
+    .new-food-hint{font-size:11px;color:var(--text-soft);margin-top:4px;line-height:1.6;}
+    .tag-new{display:inline-block;background:var(--warn-bg);color:var(--warn);font-size:11px;font-weight:800;border-radius:8px;padding:1px 6px;margin-left:6px;}
+    .solid-summary{margin:0 16px 4px;background:var(--white);border-radius:var(--radius);padding:10px 14px;box-shadow:0 2px 10px var(--shadow);font-size:13px;color:var(--text-soft);display:none;}
+    .solid-summary b{color:var(--solid-deep);}
+    .solid-watch{margin-top:4px;color:var(--warn);font-size:12px;font-weight:600;}
 
     /* ── MODALS ── */
     .modal-overlay{display:none;position:fixed;inset:0;background:rgba(61,44,40,0.5);z-index:200;align-items:flex-end;justify-content:center;}
@@ -353,6 +363,9 @@
   </div>
 </div>
 
+<!-- SOLID FOOD SUMMARY -->
+<div class="solid-summary" id="solidSummary"></div>
+
 <!-- ADD BUTTON -->
 <div class="add-btn-wrap">
   <button class="add-btn" id="addBtn" onclick="openModal()">＋ 新增餵奶紀錄</button>
@@ -386,10 +399,11 @@
 
     <!-- 類型選擇 -->
     <div class="form-group">
-      <label class="form-label">🍽️ 餵奶類型</label>
+      <label class="form-label">🍽️ 類型</label>
       <div class="feed-type-toggle">
         <button class="feed-type-btn formula active" id="typeFormula" onclick="setFeedType('formula')">🍼 奶粉</button>
         <button class="feed-type-btn breast" id="typeBreast" onclick="setFeedType('breast')">🤱 母乳</button>
+        <button class="feed-type-btn solid" id="typeSolid" onclick="setFeedType('solid')">🥣 副食品</button>
       </div>
     </div>
 
@@ -398,14 +412,14 @@
       <input type="datetime-local" class="form-input" id="inputTime" />
     </div>
     <div class="form-group">
-      <label class="form-label">🍼 奶量（ml）</label>
+      <label class="form-label" id="amountLabel">🍼 奶量（ml）</label>
       <div class="amount-stepper">
         <button class="stepper-btn" onclick="changeAmount(-10)">－</button>
-        <div class="stepper-display"><input type="number" id="amountDisplay" class="amount-input" inputmode="numeric" pattern="[0-9]*" min="0" max="999" value="120" aria-label="奶量（ml）" oninput="onAmountType(this.value)" onblur="commitAmountInput()" onkeydown="if(event.key==='Enter'){this.blur();}" onfocus="this.select()" /><span class="stepper-unit">ml</span></div>
+        <div class="stepper-display"><input type="number" id="amountDisplay" class="amount-input" inputmode="numeric" pattern="[0-9]*" min="0" max="999" value="120" aria-label="奶量（ml）" oninput="onAmountType(this.value)" onblur="commitAmountInput()" onkeydown="if(event.key==='Enter'){this.blur();}" onfocus="this.select()" /><span class="stepper-unit" id="amountUnit">ml</span></div>
         <button class="stepper-btn" onclick="changeAmount(+10)">＋</button>
       </div>
-      <input type="range" id="amountSlider" class="amount-slider" min="0" max="300" step="5" value="120" aria-label="奶量滑桿" oninput="onAmountSlide(this.value)" />
-      <div class="amount-scale"><span>0</span><span>100</span><span>200</span><span>300</span></div>
+      <input type="range" id="amountSlider" class="amount-slider" min="0" max="500" step="5" value="120" aria-label="奶量滑桿" oninput="onAmountSlide(this.value)" />
+      <div class="amount-scale"><span>0</span><span>100</span><span>200</span><span>300</span><span>400</span><span>500</span></div>
       <div class="amount-hint">拖動滑桿選擇，或點數字直接輸入</div>
     </div>
 
@@ -414,6 +428,15 @@
       <label class="form-label">🏷️ 奶粉品牌</label>
       <div class="brand-chips" id="brandChips"></div>
       <input type="text" class="form-input" id="inputBrand" placeholder="或直接輸入品牌名稱" />
+    </div>
+
+    <!-- 副食品區（副食品才顯示） -->
+    <div class="form-group" id="foodSection" style="display:none">
+      <label class="form-label">🥕 吃了什麼（可多選）</label>
+      <div class="brand-chips" id="foodChips"></div>
+      <input type="text" class="form-input" id="inputFood" placeholder="或直接輸入，多種用「、」分開" oninput="syncFoodChips()" />
+      <label class="new-food-toggle"><input type="checkbox" id="inputNewFood" /> 🆕 第一次吃的新食材</label>
+      <div class="new-food-hint">勾選後會提醒觀察 3 天有沒有起疹子、腹瀉、嘔吐等反應。</div>
     </div>
 
     <div class="form-group">
@@ -490,6 +513,9 @@
 
   const FIREBASE_CONFIG = { databaseURL:"https://baby-feed-dbaf5-default-rtdb.asia-southeast1.firebasedatabase.app" };
 
+  const FOODS = ['米精','麥精','米糊／粥','南瓜','地瓜','紅蘿蔔','馬鈴薯','花椰菜','菠菜','蘋果','香蕉','梨子','酪梨','蛋黃','豆腐','雞肉','豬肉','牛肉','魚肉'];
+  const NEW_FOOD_WATCH_DAYS = 3;
+  const isSolid = r => r && r.feedType==='solid';
   const BRANDS = ['愛他美','牛欄牌','明治','亞培','桂格','雀巢','美強生','惠氏','貝親','森永','豐力富','飛達兒','嘉寶','喜寶','其他'];
   const GOAL_PRESETS = [400,500,600,700,800,900,1000];
   const AVATARS_BABY  = ['👶🏻','👶🏼','👶🏽','👶🏾','👶🏿','👶','👧🏻','👧🏼','👧🏽','👧🏾','👧🏿','👧','👦🏻','👦🏼','👦🏽','👦🏾','👦🏿','👦'];
@@ -504,7 +530,7 @@
   let calDate=new Date();
   let editingRecordId=null, editingBabyId=null, deletingId=null;
   let currentAmount=120, amountTouched=false, selectedAvatar='👶';
-  let currentFeedType='formula'; // 'formula' | 'breast'
+  let currentFeedType='formula'; // 'formula' | 'breast' | 'solid'
   let goalMl=0;
   let chartDays=parseInt(lsGet('baby_chart_days'))===30?30:7;
   let lastSeenDayKey=dayKey(new Date());
@@ -514,7 +540,7 @@
   function init(){
     setViewDateToToday();
     renderDateNav();
-    buildBrandChips();
+    buildBrandChips(); buildFoodChips();
     buildAvatarGrids();
     buildGoalPresets();
     loadGoal();
@@ -671,7 +697,7 @@
   function updateAddBtn(){
     const btn=document.getElementById('addBtn');
     btn.disabled=!currentBabyId;
-    btn.textContent=currentBabyId?(isViewingToday()?'＋ 新增餵奶紀錄':'＋ 補登這天的紀錄'):'＋ 請先新增寶寶';
+    btn.textContent=currentBabyId?(isViewingToday()?'＋ 新增紀錄':'＋ 補登這天的紀錄'):'＋ 請先新增寶寶';
     const last=getLastRecord();
     const rep=document.getElementById('repeatBtn');
     if(!currentBabyId||!last||!isViewingToday()){ rep.style.display='none'; return; }
@@ -682,16 +708,17 @@
 
   function babyRecords(){ return currentBabyId?records.filter(r=>r.babyId===currentBabyId):[]; }
 
-  function getViewDateRecords(){
+  // all=true 含副食品；預設只算奶（奶粉＋母乳）
+  function getViewDateRecords(all){
     const k=dayKey(viewDate);
-    return babyRecords().filter(r=>dayKey(new Date(r.time))===k);
+    return babyRecords().filter(r=>dayKey(new Date(r.time))===k&&(all||!isSolid(r)));
   }
 
-  // 目前寶寶最新一筆（不含未來時間）
+  // 目前寶寶最新一筆奶（不含未來時間、不含副食品）
   function getLastRecord(){
     const now=Date.now()+60000;
     let best=null,bestT=-Infinity;
-    babyRecords().forEach(r=>{ const t=new Date(r.time).getTime(); if(t<=now&&t>bestT){ best=r; bestT=t; } });
+    babyRecords().forEach(r=>{ if(isSolid(r)) return; const t=new Date(r.time).getTime(); if(t<=now&&t>bestT){ best=r; bestT=t; } });
     return best;
   }
 
@@ -709,6 +736,31 @@
     document.getElementById('breastAmount').textContent=sumAmount(breastRecs);
     document.getElementById('breastCount').textContent=`${breastRecs.length} 次`;
     document.getElementById('listHeader').textContent=`📋 ${baby?baby.name+' ':''}${isViewingToday()?'今日':'當日'}紀錄`;
+    renderSolidSummary();
+  }
+
+  // ── 副食品摘要＋新食材觀察提醒 ──
+  function foodList(r){ return String(r.food||'').split(/[、,，]/).map(x=>x.trim()).filter(Boolean); }
+  function renderSolidSummary(){
+    const box=document.getElementById('solidSummary');
+    if(!currentBabyId){ box.style.display='none'; return; }
+    const solids=getViewDateRecords(true).filter(isSolid);
+    let html='';
+    if(solids.length){
+      const g=sumAmount(solids);
+      const foods=[...new Set(solids.flatMap(foodList))];
+      html+=`🥣 副食品 <b>${solids.length} 次</b>${g>0?`・<b>${g} g</b>`:''}${foods.length?`・${escHtml(foods.join('、'))}`:''}`;
+    }
+    // 新食材：從第一次吃那天起觀察 NEW_FOOD_WATCH_DAYS 天（以檢視的日期為準）
+    const v0=new Date(viewDate.getFullYear(),viewDate.getMonth(),viewDate.getDate()).getTime();
+    const watching=[];
+    babyRecords().filter(r=>isSolid(r)&&r.newFood).forEach(r=>{
+      const d=new Date(r.time); const d0=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+      const day=Math.round((v0-d0)/86400000)+1;
+      if(day>=1&&day<=NEW_FOOD_WATCH_DAYS) foodList(r).forEach(f=>watching.push(`${f}（第 ${day} 天）`));
+    });
+    if(watching.length) html+=`<div class="solid-watch">👀 新食材觀察中：${escHtml([...new Set(watching)].join('、'))}，留意起疹、腹瀉、嘔吐</div>`;
+    box.innerHTML=html; box.style.display=html?'block':'none';
   }
 
   // ── 距上次餵奶 ──
@@ -745,6 +797,7 @@
     // 一次掃過所有紀錄，算出每天奶粉／母乳總量
     const byDay={};
     babyRecords().forEach(r=>{
+      if(isSolid(r)) return;
       const k=dayKey(new Date(r.time));
       const e=byDay[k]||(byDay[k]={f:0,b:0,n:0});
       if(r.feedType==='breast') e.b+=Number(r.amount)||0; else e.f+=Number(r.amount)||0;
@@ -814,11 +867,30 @@
   }
 
   function renderList(){
-    const recs=getViewDateRecords().sort((a,b)=>new Date(b.time)-new Date(a.time));
+    const all=getViewDateRecords(true).sort((a,b)=>new Date(b.time)-new Date(a.time));
+    const recs=all.filter(r=>!isSolid(r)); // 第幾次、間隔只算奶
     const el=document.getElementById('recordsList');
     if(!currentBabyId){ el.innerHTML=`<div class="empty-state"><div class="emoji">👶</div><p>請先點上方「＋」新增寶寶</p></div>`; return; }
-    if(recs.length===0){ el.innerHTML=`<div class="empty-state"><div class="emoji">🌙</div><p>${isViewingToday()?'今天還沒有餵奶紀錄<br>點上方按鈕新增！':'這天沒有餵奶紀錄'}</p></div>`; return; }
-    el.innerHTML=recs.map((r,i)=>{
+    if(all.length===0){ el.innerHTML=`<div class="empty-state"><div class="emoji">🌙</div><p>${isViewingToday()?'今天還沒有餵奶紀錄<br>點上方按鈕新增！':'這天沒有餵奶紀錄'}</p></div>`; return; }
+    el.innerHTML=all.map(r=>{
+      if(isSolid(r)){
+        const foods=foodList(r);
+        const amt=Number(r.amount)>0?`${escHtml(r.amount)} g　`:'';
+        return `
+        <div class="record-card">
+          <div class="record-icon solid">🥣</div>
+          <div class="record-info">
+            <div class="record-time">${formatTime(r.time)}</div>
+            <div class="record-amount solid">${amt}🥣 副食品${r.newFood?'<span class="tag-new">🆕 新食材</span>':''}</div>
+            ${foods.length||r.note?`<div class="record-meta">${[foods.length?'🥕 '+escHtml(foods.join('、')):'',r.note?'📝 '+escHtml(r.note):''].filter(Boolean).join('　')}</div>`:''}
+          </div>
+          <div class="record-actions">
+            <button class="btn-icon btn-edit" aria-label="修改" onclick="openEditModal('${escAttr(r.id)}')">✏️</button>
+            <button class="btn-icon btn-delete" aria-label="刪除" onclick="askDelete('${escAttr(r.id)}')">🗑️</button>
+          </div>
+        </div>`;
+      }
+      const i=recs.indexOf(r);
       const isBreast=r.feedType==='breast';
       const icon=isBreast?'🤱':'🍼';
       const meta=isBreast?[r.note?'📝 '+escHtml(r.note):''].filter(Boolean).join('')
@@ -864,11 +936,46 @@
   }
 
   // ── Feed Type ──
+  let savedMilkAmount=120;
   window.setFeedType=function(type){
+    const prev=currentFeedType;
     currentFeedType=type;
+    // 新增時切到副食品：份量歸零；切回奶：恢復原本奶量（修改舊紀錄時不動數值）
+    if(!editingRecordId){
+      if(type==='solid'&&prev!=='solid'){ savedMilkAmount=currentAmount; setAmount(0); }
+      else if(type!=='solid'&&prev==='solid'){ setAmount(savedMilkAmount||120); }
+    }
     document.getElementById('typeFormula').className='feed-type-btn formula'+(type==='formula'?' active':'');
     document.getElementById('typeBreast').className='feed-type-btn breast'+(type==='breast'?' active':'');
-    document.getElementById('brandSection').style.display=type==='breast'?'none':'block';
+    document.getElementById('typeSolid').className='feed-type-btn solid'+(type==='solid'?' active':'');
+    document.getElementById('brandSection').style.display=type==='formula'?'block':'none';
+    document.getElementById('foodSection').style.display=type==='solid'?'block':'none';
+    const solid=type==='solid';
+    document.getElementById('amountLabel').textContent=solid?'⚖️ 份量（g，可不填）':'🍼 奶量（ml）';
+    document.getElementById('amountUnit').textContent=solid?'g':'ml';
+    document.getElementById('inputNote').placeholder=solid?'例：吃很好、吐出來、嘴邊紅紅的…':'例：喝得很好、有溢奶…';
+  }
+
+  // ── Food chips（副食品，可多選）──
+  function buildFoodChips(){
+    document.getElementById('foodChips').innerHTML=FOODS.map(f=>
+      `<div class="brand-chip food-chip" onclick="toggleFood('${f}')">${f}</div>`).join('');
+  }
+  function getFoodInput(){ return foodList({food:document.getElementById('inputFood').value}); }
+  window.toggleFood=function(f){
+    const list=getFoodInput(); const i=list.indexOf(f);
+    if(i>=0) list.splice(i,1); else list.push(f);
+    document.getElementById('inputFood').value=list.join('、');
+    syncFoodChips();
+  }
+  window.syncFoodChips=function(){
+    const list=getFoodInput();
+    document.querySelectorAll('.food-chip').forEach(c=>c.classList.toggle('selected',list.includes(c.textContent)));
+  }
+  function setFoodFields(food,isNew){
+    document.getElementById('inputFood').value=food||'';
+    document.getElementById('inputNewFood').checked=!!isNew;
+    syncFoodChips();
   }
 
   // ── Brand chips ──
@@ -890,7 +997,8 @@
   window.openModal=function(){
     if(!currentBabyId){ showToast('⚠️ 請先新增寶寶'); return; }
     editingRecordId=null;
-    document.getElementById('modalTitle').textContent='新增餵奶紀錄';
+    currentFeedType='formula';
+    document.getElementById('modalTitle').textContent='新增紀錄';
     // 補登過去日期時，預設時間放在那天的現在時刻
     const now=new Date();
     const t=isViewingToday()?now:new Date(viewDate.getFullYear(),viewDate.getMonth(),viewDate.getDate(),now.getHours(),now.getMinutes());
@@ -903,6 +1011,7 @@
     document.getElementById('inputNote').value='';
     clearChips();
     document.querySelectorAll('.brand-chip').forEach(c=>{ if(brand&&c.textContent===brand) c.classList.add('selected'); });
+    setFoodFields('',false);
     setFeedType(last?.feedType==='breast'?'breast':'formula');
     document.getElementById('modalOverlay').classList.add('open');
   }
@@ -910,13 +1019,14 @@
   window.openEditModal=function(id){
     const r=records.find(rec=>rec.id===id); if(!r) return;
     editingRecordId=id;
-    document.getElementById('modalTitle').textContent='修改餵奶紀錄';
+    document.getElementById('modalTitle').textContent='修改紀錄';
     document.getElementById('inputTime').value=String(r.time).slice(0,16);
     setAmount(Number(r.amount)||0,null,true);
     document.getElementById('inputBrand').value=r.brand||'';
     document.getElementById('inputNote').value=r.note||'';
     clearChips();
     document.querySelectorAll('.brand-chip').forEach(c=>{ if(c.textContent===r.brand) c.classList.add('selected'); });
+    setFoodFields(r.food,r.newFood);
     setFeedType(r.feedType||'formula');
     document.getElementById('modalOverlay').classList.add('open');
   }
@@ -930,40 +1040,46 @@
     currentAmount=raw?v:Math.max(0,Math.min(999,Math.round(v)));
     amountTouched=!raw;
     if(src!=='input') document.getElementById('amountDisplay').value=currentAmount;
-    if(src!=='slider') document.getElementById('amountSlider').value=Math.min(300,currentAmount);
+    if(src!=='slider') document.getElementById('amountSlider').value=Math.min(500,currentAmount);
   }
   window.onAmountSlide=v=>setAmount(Number(v),'slider');
   window.onAmountType=function(val){ const n=parseInt(val,10); if(!isNaN(n)) setAmount(n,'input'); }
   window.commitAmountInput=function(){ const el=document.getElementById('amountDisplay'); const n=parseInt(el.value,10); setAmount(isNaN(n)?currentAmount:n); }
   window.changeAmount=d=>{ document.getElementById('amountDisplay').blur(); setAmount(currentAmount+d); };
   window.selectBrand=function(el,brand){ clearChips(); el.classList.add('selected'); document.getElementById('inputBrand').value=brand; }
-  function clearChips(){ document.querySelectorAll('.brand-chip').forEach(c=>c.classList.remove('selected')); }
+  function clearChips(){ document.querySelectorAll('#brandChips .brand-chip').forEach(c=>c.classList.remove('selected')); }
 
   window.saveRecord=function(){
     if(!db){ showToast('⚠️ 尚未連線，請稍後再試'); return; }
     const time=document.getElementById('inputTime').value;
-    const brand=currentFeedType==='breast'?'':document.getElementById('inputBrand').value.trim();
+    const solid=currentFeedType==='solid';
+    const brand=currentFeedType==='formula'?document.getElementById('inputBrand').value.trim():'';
     const note=document.getElementById('inputNote').value.trim();
+    const food=solid?getFoodInput().join('、'):'';
+    const newFood=solid&&document.getElementById('inputNewFood').checked;
     if(!time){ showToast('⚠️ 請填寫時間'); return; }
-    if(!(currentAmount>0)){ showToast('⚠️ 請選擇奶量'); return; }
+    if(solid&&!food){ showToast('⚠️ 請選擇或輸入吃了什麼'); return; }
+    if(!solid&&!(currentAmount>0)){ showToast('⚠️ 請選擇奶量'); return; }
+    const extra=solid?{food,newFood}:{};
 
     if(editingRecordId){
       const old=records.find(rec=>rec.id===editingRecordId);
       if(old?.fbKey){
         // 保留原紀錄的所有欄位，只覆蓋在表單裡改過的欄位
         const {fbKey,...keep}=old;
-        fbWrite(set(ref(db,'records/'+fbKey),{...keep,time,amount:amountTouched?currentAmount:keep.amount,brand,note,feedType:currentFeedType}));
+        if(!solid){ delete keep.food; delete keep.newFood; }
+        fbWrite(set(ref(db,'records/'+fbKey),{...keep,time,amount:amountTouched?currentAmount:keep.amount,brand,note,feedType:currentFeedType,...extra}));
       }
       showToast('✅ 已更新紀錄');
     } else {
-      addRecord({time,amount:currentAmount,brand,note,feedType:currentFeedType});
-      showToast(currentFeedType==='breast'?'🤱 已新增母乳紀錄':'🍼 已新增奶粉紀錄');
+      addRecord({time,amount:currentAmount,brand,note,feedType:currentFeedType,...extra});
+      showToast(solid?'🥣 已新增副食品紀錄':currentFeedType==='breast'?'🤱 已新增母乳紀錄':'🍼 已新增奶粉紀錄');
     }
     closeModal();
   }
 
-  function addRecord({time,amount,brand,note,feedType}){
-    const rec={id:uuid(),babyId:currentBabyId,time,amount,brand,note,feedType,createdAt:new Date().toISOString()};
+  function addRecord({time,amount,brand,note,feedType,...extra}){
+    const rec={id:uuid(),babyId:currentBabyId,time,amount,brand,note,feedType,...extra,createdAt:new Date().toISOString()};
     const newRef=push(ref(db,'records'));
     fbWrite(set(newRef,rec));
     return {rec,newRef};
