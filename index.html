@@ -535,6 +535,7 @@
   let chartDays=parseInt(lsGet('baby_chart_days'))===30?30:7;
   let lastSeenDayKey=dayKey(new Date());
   let db=null;
+  let online=false, loaded=false, pendingWrites=0, connectSlow=false;
 
   // ── Init ──
   function init(){
@@ -545,6 +546,10 @@
     buildGoalPresets();
     loadGoal();
     renderChartTabs();
+    document.getElementById('recordsList').addEventListener('click',e=>{
+      const b=e.target.closest('[data-act]'); if(!b) return;
+      if(b.dataset.act==='edit') openEditModal(b.dataset.id); else askDelete(b.dataset.id);
+    });
     setInterval(tick,30000);
     document.addEventListener('visibilitychange',()=>{ if(!document.hidden) tick(); });
     connectFirebase();
@@ -573,6 +578,8 @@
       setSyncStatus('loading','連線中…');
       const app=initializeApp(FIREBASE_CONFIG);
       db=getDatabase(app);
+      onValue(ref(db,'.info/connected'),snap=>{ online=!!snap.val(); updateSync(); });
+      setTimeout(()=>{ connectSlow=true; updateSync(); },10000);
       onValue(ref(db,'babies'),snap=>{
         const d=snap.val();
         babies=d?Object.entries(d).map(([k,v])=>({...v,fbKey:k})):[];
@@ -582,8 +589,9 @@
       onValue(ref(db,'records'),snap=>{
         const d=snap.val();
         records=d?Object.entries(d).map(([k,v])=>({...v,fbKey:k})):[];
+        loaded=true;
         renderAll();
-        setSyncStatus('ok','已同步');
+        updateSync();
       },()=>setSyncStatus('err','連線失敗'));
     }catch{ setSyncStatus('err','連線失敗'); }
   }
@@ -593,12 +601,24 @@
     document.getElementById('syncText').textContent=t;
   }
 
+  // 已同步／離線（含待上傳筆數）／連線中
+  function updateSync(){
+    if(online) setSyncStatus(pendingWrites?'loading':'ok',pendingWrites?`上傳中 ${pendingWrites} 筆`:(loaded?'已同步':'連線中…'));
+    else if(loaded) setSyncStatus('err',pendingWrites?`離線・${pendingWrites} 筆待上傳`:'離線');
+    else if(connectSlow) setSyncStatus('err','連不上網路');
+  }
+
   function setCurrentBaby(id){ currentBabyId=id; lsSet('baby_current_id',id||''); }
 
   // 寫入 Firebase：不等伺服器回應（離線時 Firebase 會自動排隊補傳），失敗才提示
   function fbWrite(promise,failMsg){
-    Promise.resolve(promise).catch(err=>{ console.error(err); showToast(failMsg||'⚠️ 儲存失敗，請檢查網路'); });
+    pendingWrites++; updateSync();
+    Promise.resolve(promise)
+      .catch(err=>{ console.error(err); showToast(failMsg||'⚠️ 儲存失敗，請檢查網路'); })
+      .finally(()=>{ pendingWrites=Math.max(0,pendingWrites-1); updateSync(); });
   }
+  // 離線時寫入只排在記憶體裡，關掉 App 就沒了，所以要講清楚
+  function savedMsg(msg){ return online?msg:'離線中，已先記下；連上網路前請別關閉 App'; }
 
   // ── Date Nav ──
   window.changeDay=function(d){ viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth(),viewDate.getDate()+d); renderDateNav(); renderAll(); }
@@ -885,8 +905,8 @@
             ${foods.length||r.note?`<div class="record-meta">${[foods.length?'🥕 '+escHtml(foods.join('、')):'',r.note?'📝 '+escHtml(r.note):''].filter(Boolean).join('　')}</div>`:''}
           </div>
           <div class="record-actions">
-            <button class="btn-icon btn-edit" aria-label="修改" onclick="openEditModal('${escAttr(r.id)}')">✏️</button>
-            <button class="btn-icon btn-delete" aria-label="刪除" onclick="askDelete('${escAttr(r.id)}')">🗑️</button>
+            <button class="btn-icon btn-edit" aria-label="修改" data-act="edit" data-id="${escHtml(r.id)}">✏️</button>
+            <button class="btn-icon btn-delete" aria-label="刪除" data-act="delete" data-id="${escHtml(r.id)}">🗑️</button>
           </div>
         </div>`;
       }
@@ -908,8 +928,8 @@
             ${meta?`<div class="record-meta">${meta}</div>`:''}
           </div>
           <div class="record-actions">
-            <button class="btn-icon btn-edit" aria-label="修改" onclick="openEditModal('${escAttr(r.id)}')">✏️</button>
-            <button class="btn-icon btn-delete" aria-label="刪除" onclick="askDelete('${escAttr(r.id)}')">🗑️</button>
+            <button class="btn-icon btn-edit" aria-label="修改" data-act="edit" data-id="${escHtml(r.id)}">✏️</button>
+            <button class="btn-icon btn-delete" aria-label="刪除" data-act="delete" data-id="${escHtml(r.id)}">🗑️</button>
           </div>
         </div>`;
     }).join('');
@@ -1044,7 +1064,13 @@
   }
   window.onAmountSlide=v=>setAmount(Number(v),'slider');
   window.onAmountType=function(val){ const n=parseInt(val,10); if(!isNaN(n)) setAmount(n,'input'); }
-  window.commitAmountInput=function(){ const el=document.getElementById('amountDisplay'); const n=parseInt(el.value,10); setAmount(isNaN(n)?currentAmount:n); }
+  window.commitAmountInput=function(){
+    const el=document.getElementById('amountDisplay');
+    if(parseFloat(el.value)===currentAmount) return; // 只是點一下沒改：保留原值（修改舊紀錄時不動奶量）
+    const n=parseInt(el.value,10);
+    if(isNaN(n)){ el.value=currentAmount; return; }
+    setAmount(n);
+  }
   window.changeAmount=d=>{ document.getElementById('amountDisplay').blur(); setAmount(currentAmount+d); };
   window.selectBrand=function(el,brand){ clearChips(); el.classList.add('selected'); document.getElementById('inputBrand').value=brand; }
   function clearChips(){ document.querySelectorAll('#brandChips .brand-chip').forEach(c=>c.classList.remove('selected')); }
@@ -1058,6 +1084,9 @@
     const food=solid?getFoodInput().join('、'):'';
     const newFood=solid&&document.getElementById('inputNewFood').checked;
     if(!time){ showToast('⚠️ 請填寫時間'); return; }
+    const tMs=new Date(time).getTime();
+    if(isNaN(tMs)){ showToast('⚠️ 時間格式不對'); return; }
+    if(tMs>Date.now()+5*60000){ showToast('⚠️ 時間不能晚於現在'); return; }
     if(solid&&!food){ showToast('⚠️ 請選擇或輸入吃了什麼'); return; }
     if(!solid&&!(currentAmount>0)){ showToast('⚠️ 請選擇奶量'); return; }
     const extra=solid?{food,newFood}:{};
@@ -1070,12 +1099,15 @@
         if(!solid){ delete keep.food; delete keep.newFood; }
         fbWrite(set(ref(db,'records/'+fbKey),{...keep,time,amount:amountTouched?currentAmount:keep.amount,brand,note,feedType:currentFeedType,...extra}));
       }
-      showToast('✅ 已更新紀錄');
+      showToast(savedMsg('✅ 已更新紀錄'));
     } else {
       addRecord({time,amount:currentAmount,brand,note,feedType:currentFeedType,...extra});
-      showToast(solid?'🥣 已新增副食品紀錄':currentFeedType==='breast'?'🤱 已新增母乳紀錄':'🍼 已新增奶粉紀錄');
+      showToast(savedMsg(solid?'🥣 已新增副食品紀錄':currentFeedType==='breast'?'🤱 已新增母乳紀錄':'🍼 已新增奶粉紀錄'));
     }
     closeModal();
+    // 紀錄的日期和正在看的不同天時，跳到那天，免得看起來像沒存到
+    const td=new Date(tMs);
+    if(dayKey(td)!==dayKey(viewDate)){ viewDate=new Date(td.getFullYear(),td.getMonth(),td.getDate()); renderDateNav(); renderAll(); }
   }
 
   function addRecord({time,amount,brand,note,feedType,...extra}){
@@ -1086,9 +1118,12 @@
   }
 
   // ── 一鍵重複上一筆 ──
+  let repeatLockUntil=0;
   window.repeatLast=function(){
     if(!db){ showToast('⚠️ 尚未連線，請稍後再試'); return; }
     const last=getLastRecord(); if(!last) return;
+    if(Date.now()<repeatLockUntil) return; // 防連點
+    repeatLockUntil=Date.now()+1500;
     const {newRef}=addRecord({
       time:toLocalISO(new Date()),
       amount:Number(last.amount)||0,
@@ -1096,7 +1131,7 @@
       note:'',
       feedType:last.feedType==='breast'?'breast':'formula'
     });
-    showToast(`✅ 已新增 ${last.amount} ml`,{label:'復原',fn:()=>{ fbWrite(remove(newRef)); showToast('↩️ 已復原'); }});
+    showToast(online?`✅ 已新增 ${last.amount} ml`:`離線中，已先記下 ${last.amount} ml`,{label:'復原',fn:()=>{ fbWrite(remove(newRef)); showToast('↩️ 已復原'); }});
   }
 
   // ── Baby Modal ──
@@ -1126,7 +1161,8 @@
     } else {
       const newBaby={id:uuid(),name,avatar:selectedAvatar};
       fbWrite(push(ref(db,'babies'),newBaby));
-      setCurrentBaby(newBaby.id);
+      // push 會同步觸發畫面更新（那時還是舊的寶寶），所以切換後要再重畫一次
+      setCurrentBaby(newBaby.id); renderBabyBar(); renderAll();
       showToast(`🎉 已新增 ${name}！`);
     }
     closeBabyModal();
@@ -1151,7 +1187,6 @@
   function toLocalISO(d){ return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,16); }
   function formatTime(iso){ return new Date(iso).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false}); }
   function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-  function escAttr(s){ return escHtml(s).replace(/'/g,'&#39;').replace(/\\/g,'\\\\'); }
   function lsGet(k){ try{ return localStorage.getItem(k); }catch{ return null; } }
   function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch{} }
   let toastTimer=null;
