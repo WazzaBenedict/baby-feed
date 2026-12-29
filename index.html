@@ -3,509 +3,600 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#f9e8e0" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#2b2120" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f6f3f0" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#141112" media="(prefers-color-scheme: dark)" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="寶寶奶粉紀錄" />
-  <title>🍼 寶寶奶粉紀錄</title>
+  <meta name="apple-mobile-web-app-title" content="奶粉紀錄" />
+  <title>寶寶奶粉紀錄</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
   <style>
+    /* ── 顏色與字體 ──
+       一個主色（--accent）。奶粉／母乳／副食品各一個代表色，只用在圖示與長條。 */
     :root{
-      --cream:#fdf6f0;--blush:#f9e8e0;--rose:#e8a598;--rose-deep:#d4756a;
-      --sage:#b5c9b7;--sage-deep:#7da880;--lavender:#d4c5e2;--lavender-deep:#9b7ec8;
-      --gold:#f0c060;--gold-deep:#c8860a;
-      --sky:#b8ddf0;--sky-deep:#4a9fc4;
-      --text:#3d2c28;--text-soft:#8a6e6a;--white:#fff;
-      --shadow:rgba(180,100,90,0.12);--radius:20px;--radius-sm:12px;
-      --breast-bg:#e8f4e8;--solid-bg:#fdf0d8;--solid-deep:#c98a1e;--danger-bg:#fde8e8;--warn:#e07a00;--warn-bg:#fff3e0;
+      color-scheme:light dark;
+      --bg:#f6f3f0;--bg-a:rgba(246,243,240,.96);
+      --surface:#fffdfc;--sunken:#eeeae6;--line:#e5dfda;
+      --ink:#2a2426;--ink-2:#6e6568;--ink-3:#948a8d;
+      --accent:#bb4466;--accent-ink:#fff;--accent-soft:#f9e6eb;--thumb:#fffdfc;
+      --breast:#3b7a55;--breast-soft:#e0eee5;
+      --solid:#966a14;--solid-soft:#f6ebd3;
+      --warn:#b25a10;--warn-soft:#fbecd9;
+      --danger:#c5371f;--danger-soft:#f9e0da;
+      --shadow:0 1px 2px rgba(60,35,42,.05),0 12px 28px -14px rgba(60,35,42,.16);
+      --scrim:rgba(28,20,22,.44);
+      --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+      --num:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang TC","Noto Sans TC",sans-serif;
+      --ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.3,1.3,.5,1);
+      --r-lg:22px;--r-md:14px;--r-sm:10px;
     }
     @media (prefers-color-scheme: dark){
       :root{
-        --cream:#1e1817;--blush:#3a2b29;--rose:#c98579;--rose-deep:#ee8f82;
-        --sage:#5d7560;--sage-deep:#94c497;--lavender-deep:#b9a0e0;
-        --text:#f4e7e3;--text-soft:#b8a29d;--white:#2a2221;
-        --shadow:rgba(0,0,0,0.35);
-        --breast-bg:#2a3a2b;--solid-bg:#3d3320;--solid-deep:#f0b860;--danger-bg:#4a2626;--warn:#ffb060;--warn-bg:#4a3520;
+        --bg:#141112;--bg-a:rgba(20,17,18,.96);
+        --surface:#1e1a1b;--sunken:#2a2526;--line:#362f31;
+        --ink:#f3ecee;--ink-2:#b1a6a9;--ink-3:#857a7d;
+        --accent:#e57f98;--accent-ink:#1c0f13;--accent-soft:#3b1f27;--thumb:#463e40;
+        --breast:#82c497;--breast-soft:#1d2e23;
+        --solid:#e0b25c;--solid-soft:#322811;
+        --warn:#f2a65a;--warn-soft:#38270f;
+        --danger:#f2796a;--danger-soft:#3d1e1b;
+        --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 28px -14px rgba(0,0,0,.5);
+        --scrim:rgba(0,0,0,.6);
       }
     }
-    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-    html{background:var(--cream);touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
-    *{touch-action:manipulation;}
-    body{font-family:'Noto Sans TC',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;max-width:430px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom);}
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+    [hidden]{display:none!important;}
+    html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+    body{font-family:var(--font);font-size:16px;line-height:1.45;background:var(--bg);color:var(--ink);min-height:100vh;min-height:100dvh;max-width:480px;margin:0 auto;-webkit-font-smoothing:antialiased;}
+    body.lock{overflow:hidden;}
+    button,input{font:inherit;color:inherit;}
+    button{background:none;border:none;cursor:pointer;}
+    .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+    .ic.xs{width:13px;height:13px;stroke-width:2;}
+    .num{font-family:var(--num);font-variant-numeric:tabular-nums;}
 
-    /* ── TOP BAR ── */
-    .topbar{background:var(--blush);padding:calc(14px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(232,165,152,0.3);}
-    .topbar-title{font-family:'Nunito',sans-serif;font-size:18px;font-weight:900;color:var(--rose-deep);}
-    .topbar-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px;}
-    .topbar-date{font-size:12px;color:var(--text-soft);font-weight:500;}
-    .sync-status{display:flex;align-items:center;gap:4px;}
-    .sync-dot{width:7px;height:7px;border-radius:50%;background:#ccc;flex-shrink:0;}
-    .sync-dot.ok{background:#7da880;}.sync-dot.err{background:#e05252;}
-    .sync-dot.loading{background:#f0c060;animation:pulse 1s infinite;}
-    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
-
-    /* ── BABY BAR ── */
-    .baby-bar{padding:12px 16px 0;display:flex;align-items:center;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+    /* ── 頂部：日期與寶寶 ── */
+    .top{position:sticky;top:0;z-index:50;background:var(--bg-a);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid transparent;transition:border-color .2s;}
+    .top.scrolled{border-bottom-color:var(--line);}
+    .top-main{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+    .date-btn{display:flex;align-items:baseline;gap:8px;min-width:0;padding:4px 0;text-align:left;}
+    .date-main{font-size:24px;font-weight:800;letter-spacing:.01em;white-space:nowrap;}
+    .date-sub{font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .top-actions{display:flex;align-items:center;gap:2px;flex:none;}
+    .icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--ink-2);transition:background .15s,transform .12s var(--ease),color .15s;}
+    .icon-btn:active{background:var(--sunken);transform:scale(.92);}
+    .icon-btn:disabled{opacity:.28;pointer-events:none;}
+    .pill-btn{height:30px;padding:0 12px;margin-right:4px;border-radius:15px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;animation:pop .28s var(--spring);}
+    .top-sub{display:flex;align-items:center;gap:10px;margin-top:6px;}
+    .baby-bar{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0;}
     .baby-bar::-webkit-scrollbar{display:none;}
-    .baby-tab{display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--white);border:2px solid var(--blush);border-radius:20px;font-size:13px;font-weight:600;color:var(--text-soft);cursor:pointer;white-space:nowrap;transition:all 0.15s;flex-shrink:0;box-shadow:0 2px 8px var(--shadow);}
-    .baby-tab.active{background:var(--rose-deep);border-color:var(--rose-deep);color:white;}
-    .baby-edit{font-size:11px;margin-left:2px;opacity:0.85;}
-    .btn-add-baby{width:38px;height:38px;background:var(--blush);border:2px dashed var(--rose);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--rose-deep);cursor:pointer;flex-shrink:0;}
+    .baby-chip{flex:none;display:flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 8px;border-radius:17px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-size:14px;font-weight:600;white-space:nowrap;transition:background .2s,color .2s,border-color .2s,transform .12s var(--ease);}
+    .baby-chip:active{transform:scale(.96);}
+    .baby-chip.active{background:var(--ink);border-color:var(--ink);color:var(--bg);}
+    .baby-chip .ic{opacity:.6;}
+    .baby-av{font-size:17px;line-height:1;}
+    .baby-add{flex:none;height:34px;min-width:34px;padding:0 9px;border-radius:17px;border:1px dashed var(--ink-3);color:var(--ink-2);display:flex;align-items:center;gap:4px;font-size:14px;font-weight:600;}
+    .baby-add .ic{width:16px;height:16px;}
+    .sync{flex:none;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);}
+    .sync-dot{width:7px;height:7px;border-radius:50%;background:var(--ink-3);}
+    .sync-dot.ok{background:var(--breast);}
+    .sync-dot.err{background:var(--danger);}
+    .sync-dot.loading{background:var(--warn);animation:pulse 1.1s ease-in-out infinite;}
 
-    /* ── DATE NAV ── */
-    .date-nav{margin:14px 16px 0;background:var(--white);border-radius:var(--radius);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 10px var(--shadow);}
-    .date-nav-btn{width:36px;height:36px;background:var(--blush);border:none;border-radius:10px;font-size:18px;color:var(--rose-deep);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform 0.1s;}
-    .date-nav-btn:active{transform:scale(0.9);}.date-nav-btn:disabled{opacity:0.3;cursor:not-allowed;}
-    .date-nav-center{text-align:center;flex:1;cursor:pointer;}
-    .date-nav-label{font-family:'Nunito',sans-serif;font-size:16px;font-weight:800;color:var(--text);}
-    .date-nav-sub{font-size:11px;color:var(--text-soft);margin-top:2px;}
-    .date-cal-hint{font-size:10px;color:var(--rose);margin-top:2px;}
-    .date-nav-today{display:inline-block;margin-top:4px;font-size:11px;background:var(--rose);color:white;border-radius:8px;padding:2px 8px;cursor:pointer;font-weight:600;}
+    /* ── 主卡：距上次餵奶＋今日奶量 ── */
+    main{padding:6px 16px calc(120px + env(safe-area-inset-bottom));}
+    .hero{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:18px 18px 16px;}
+    .eyebrow{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--ink-2);}
+    .live{width:7px;height:7px;border-radius:50%;background:var(--accent);position:relative;}
+    .live::after{content:'';position:absolute;inset:0;border-radius:50%;background:inherit;animation:ping 2.4s var(--ease) infinite;}
+    .timer{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line);}
+    .timer-value{display:flex;align-items:baseline;flex-wrap:wrap;margin-top:4px;font-family:var(--num);font-variant-numeric:tabular-nums;line-height:1.1;transition:color .4s;}
+    .timer-value b{font-size:46px;font-weight:700;letter-spacing:-.01em;}
+    .timer-value span{font-family:var(--font);font-size:15px;font-weight:600;color:var(--ink-2);margin:0 10px 0 4px;}
+    .timer-value b.txt{font-family:var(--font);font-size:34px;font-weight:800;}
+    .timer.warn .timer-value b{color:var(--warn);}
+    .timer.warn .live{background:var(--warn);}
+    .timer-detail{margin-top:4px;font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .today-head{display:flex;align-items:center;justify-content:space-between;}
+    .link-btn{font-size:13px;font-weight:600;color:var(--accent);padding:6px 0 6px 12px;display:flex;align-items:center;gap:2px;}
+    .link-btn .ic{width:14px;height:14px;}
+    .today-num{display:flex;align-items:baseline;gap:5px;margin-top:2px;}
+    .today-num .big{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:36px;font-weight:700;line-height:1.1;}
+    .today-num .unit{font-size:15px;font-weight:600;color:var(--ink-2);}
+    .today-status{margin-left:auto;font-size:13px;font-weight:600;color:var(--ink-2);display:flex;align-items:center;gap:4px;}
+    .today-status.done{color:var(--breast);}
+    .today-status .ic{width:16px;height:16px;stroke-width:2.4;}
+    .today-status.celebrate .ic{animation:pop .5s var(--spring);}
+    .today-status.celebrate .ic path{stroke-dasharray:24;stroke-dashoffset:24;animation:draw .45s .1s var(--ease) forwards;}
+    .bar{position:relative;display:flex;height:10px;margin-top:10px;border-radius:5px;background:var(--sunken);overflow:hidden;}
+    .bar i{display:block;height:100%;width:0;transition:width .7s var(--ease);}
+    .bar-f{background:var(--accent);}
+    .bar-b{background:var(--breast);}
+    .bar-f.split{box-shadow:inset -2px 0 0 var(--surface);}
+    .bar.celebrate::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.65) 50%,transparent 70%);transform:translateX(-100%);animation:sheen 1s .15s var(--ease);}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;}
+    .stat{min-width:0;}
+    .stat-k{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);}
+    .stat-k i{width:8px;height:8px;border-radius:3px;background:var(--accent);}
+    .stat.breast .stat-k i{background:var(--breast);}
+    .stat.solid .stat-k i{background:var(--solid);}
+    .stat-v{display:block;margin-top:2px;font-size:13px;color:var(--ink-2);white-space:nowrap;}
+    .stat-v b{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:19px;font-weight:700;color:var(--ink);margin-right:2px;}
+    .stat-s{display:block;font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 
-    /* ── CALENDAR ── */
-    .cal-overlay{display:none;position:fixed;inset:0;background:rgba(61,44,40,0.5);z-index:250;align-items:flex-end;justify-content:center;}
-    .cal-overlay.open{display:flex;}
-    .cal-modal{background:var(--cream);border-radius:28px 28px 0 0;padding:24px 20px 40px;width:100%;max-width:430px;animation:slideUp 0.3s ease;}
-    @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
-    .cal-handle{width:40px;height:4px;background:var(--rose);border-radius:2px;margin:0 auto 16px;opacity:0.5;}
-    .cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
-    .cal-month-btn{width:36px;height:36px;background:var(--blush);border:none;border-radius:10px;font-size:18px;color:var(--rose-deep);cursor:pointer;display:flex;align-items:center;justify-content:center;}
-    .cal-month-label{font-family:'Nunito',sans-serif;font-size:17px;font-weight:900;color:var(--text);}
-    .cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px;}
-    .cal-weekday{text-align:center;font-size:11px;font-weight:700;color:var(--text-soft);padding:4px 0;}
-    .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(6,44px);gap:4px;}
-    .cal-day{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;cursor:pointer;border:2px solid transparent;transition:all 0.15s;position:relative;}
-    .cal-day:active{transform:scale(0.9);}
-    .cal-day.other-month{opacity:0.3;}.cal-day.today{border-color:var(--rose);}
-    .cal-day.selected{background:var(--rose-deep);color:white;}
-    .cal-day.has-data::after{content:'';position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--sage-deep);}
-    .cal-day.selected.has-data::after{background:rgba(255,255,255,0.7);}
-    .cal-day-num{font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;}
-    .cal-day.today .cal-day-num{color:var(--rose-deep);}.cal-day.selected .cal-day-num{color:white;}
-    .cal-today-btn{width:100%;margin-top:16px;padding:13px;background:var(--blush);border:none;border-radius:var(--radius-sm);font-size:15px;font-family:'Nunito',sans-serif;font-weight:800;color:var(--rose-deep);cursor:pointer;}
+    /* 新食材觀察提醒 */
+    .notice{display:flex;gap:10px;margin-top:12px;padding:12px 14px;border-radius:var(--r-md);background:var(--warn-soft);color:var(--warn);font-size:13.5px;line-height:1.5;}
+    .notice .ic{margin-top:1px;}
+    .notice b{font-weight:700;}
+    .notice small{display:block;font-size:12.5px;opacity:.85;}
 
-    /* ── GOAL BAR ── */
-    .goal-section{margin:12px 16px 0;background:var(--white);border-radius:var(--radius);padding:14px 16px;box-shadow:0 2px 10px var(--shadow);}
-    .goal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
-    .goal-title{font-size:13px;font-weight:700;color:var(--text-soft);}
-    .goal-edit-btn{font-size:12px;color:var(--rose-deep);font-weight:600;cursor:pointer;background:var(--blush);border:none;border-radius:8px;padding:4px 10px;}
-    .goal-numbers{display:flex;align-items:baseline;gap:4px;margin-bottom:8px;}
-    .goal-current{font-family:'Nunito',sans-serif;font-size:28px;font-weight:900;color:var(--rose-deep);}
-    .goal-sep{font-size:16px;color:var(--text-soft);}
-    .goal-target{font-family:'Nunito',sans-serif;font-size:18px;font-weight:700;color:var(--text-soft);}
-    .goal-unit{font-size:12px;color:var(--text-soft);margin-left:2px;}
-    .goal-bar-wrap{background:var(--blush);border-radius:10px;height:12px;overflow:hidden;}
-    .goal-bar-fill{height:100%;border-radius:10px;transition:width 0.6s cubic-bezier(0.4,0,0.2,1);background:linear-gradient(90deg,var(--rose),var(--rose-deep));}
-    .goal-bar-fill.done{background:linear-gradient(90deg,var(--sage),var(--sage-deep));}
-    .goal-status{margin-top:7px;display:flex;align-items:center;justify-content:space-between;}
-    .badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;}
-    .badge-progress{background:var(--warn-bg);color:var(--warn);}.badge-done{background:#e8f5e9;color:#388e3c;}
+    /* ── 區段標題 ── */
+    .sec{margin-top:26px;}
+    .sec-head{display:flex;align-items:center;justify-content:space-between;min-height:32px;margin:0 2px 8px;}
+    .sec-head h2{font-size:15px;font-weight:700;}
+    .sec-meta{font-size:13px;color:var(--ink-2);}
 
+    /* ── 紀錄：時間軸 ── */
+    .tl{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:4px 6px 4px 16px;}
+    .row{position:relative;display:grid;grid-template-columns:42px 32px minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:11px;padding:10px 0 12px;border-radius:12px;}
+    .row-time,.row-ic{grid-row:1 / 3;}
+    .row-main{grid-column:3;grid-row:1;}
+    .row-act{grid-column:4;grid-row:1;margin:-2px 0;}
+    .row-sub{grid-column:3 / 5;grid-row:2;padding-right:10px;}
+    .row::before{content:'';position:absolute;left:68px;top:0;bottom:0;width:2px;background:var(--line);}
+    .row:first-child::before{top:50%;}
+    .row:last-child::before{bottom:50%;}
+    .row:only-child::before{display:none;}
+    .row-time{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:15px;font-weight:700;}
+    .row-ic{position:relative;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);}
+    .row-ic .ic{width:18px;height:18px;}
+    .row.breast .row-ic{background:var(--breast-soft);color:var(--breast);}
+    .row.solid .row-ic{background:var(--solid-soft);color:var(--solid);}
+    .row-main{display:flex;align-items:baseline;gap:4px;min-width:0;}
+    .row-main b{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:19px;font-weight:700;line-height:1.25;}
+    .row-main .u{font-size:13px;font-weight:600;color:var(--ink-2);}
+    .row-kind{margin-left:6px;font-size:13.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .row-food{font-size:16px;font-weight:700;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .tag{flex:none;margin-left:6px;padding:1px 7px;border-radius:8px;border:1px solid currentColor;color:var(--warn);font-size:11.5px;font-weight:700;white-space:nowrap;}
+    .row-sub{margin-top:1px;font-size:12.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .row-act{display:flex;}
+    .row-act .icon-btn{width:36px;height:34px;border-radius:10px;color:var(--ink-3);}
+    .row-act .icon-btn .ic{width:18px;height:18px;}
+    .row.enter{animation:rowIn .42s var(--ease) both,rowFlash 1.6s .15s ease-out both;}
+    .row.leave{animation:rowOut .22s ease-in forwards;pointer-events:none;}
+    .empty{padding:34px 16px 36px;text-align:center;color:var(--ink-2);font-size:14px;}
+    .empty .ic{width:36px;height:36px;stroke-width:1.4;color:var(--ink-3);margin-bottom:8px;}
 
-    /* ── SUMMARY CARDS ── */
-    .summary-section{padding:12px 16px 8px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
-    .card{background:var(--white);border-radius:var(--radius);padding:14px 12px;box-shadow:0 4px 16px var(--shadow);}
-    .card-label{font-size:11px;color:var(--text-soft);font-weight:500;margin-bottom:6px;}
-    .card-value{font-family:'Nunito',sans-serif;font-size:26px;font-weight:900;color:var(--rose-deep);line-height:1;}
-    .card-unit{font-size:12px;font-weight:700;color:var(--text-soft);margin-left:1px;}
-    .card-sub{font-size:11px;color:var(--text-soft);margin-top:4px;}
-    .card.lavender .card-value{color:var(--lavender-deep);}
-    .card.sage .card-value{color:var(--sage-deep);font-size:18px;margin-top:4px;}
-
-    /* ── ADD BUTTON ── */
-    .add-btn-wrap{padding:10px 16px 6px;}
-    .add-btn{width:100%;background:linear-gradient(135deg,var(--rose-deep),#c45f54);color:white;border:none;border-radius:var(--radius);padding:15px;font-size:17px;font-family:'Nunito',sans-serif;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 6px 20px rgba(212,117,106,0.4);transition:transform 0.1s;}
-    .add-btn:active{transform:scale(0.97);}.add-btn:disabled{opacity:0.4;cursor:not-allowed;}
-
-    /* ── RECORDS ── */
-    .section-header{padding:10px 16px 6px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;color:var(--text);}
-    .records-list{padding:0 16px 16px;display:flex;flex-direction:column;gap:10px;}
-    .record-card{background:var(--white);border-radius:var(--radius);padding:14px;box-shadow:0 2px 12px var(--shadow);display:flex;align-items:center;gap:12px;animation:fadeIn 0.25s ease;}
-    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-    .record-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
-    .record-icon.formula{background:var(--blush);}
-    .record-icon.breast{background:var(--breast-bg);}
-    .record-icon.solid{background:var(--solid-bg);}
-    .record-info{flex:1;min-width:0;}
-    .record-time{font-family:'Nunito',sans-serif;font-size:16px;font-weight:800;color:var(--text);}
-    .record-nth{font-size:11px;color:var(--text-soft);font-weight:500;margin-left:4px;}
-    .record-gap{font-size:11px;color:var(--text-soft);font-weight:500;margin-left:6px;opacity:0.8;}
-    .record-amount{font-size:13px;font-weight:700;margin-top:2px;}
-    .record-amount.formula{color:var(--rose-deep);}
-    .record-amount.breast{color:var(--sage-deep);}
-    .record-amount.solid{color:var(--solid-deep);}
-    .record-meta{font-size:12px;color:var(--text-soft);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    .record-actions{display:flex;flex-direction:column;gap:6px;flex-shrink:0;}
-    .btn-icon{width:34px;height:34px;border:none;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:transform 0.1s;}
-    .btn-icon:active{transform:scale(0.9);}
-    .btn-edit{background:var(--blush);}.btn-delete{background:var(--danger-bg);}
-    .empty-state{text-align:center;padding:36px 24px;color:var(--text-soft);}
-    .empty-state .emoji{font-size:40px;margin-bottom:10px;}
-    .empty-state p{font-size:14px;line-height:1.7;}
-
-    /* ── FEED TYPE TOGGLE ── */
-    .feed-type-toggle{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:4px;}
-    .feed-type-btn{padding:12px;border:2px solid var(--blush);border-radius:var(--radius-sm);background:var(--white);font-size:14px;font-family:'Noto Sans TC',sans-serif;font-weight:700;color:var(--text-soft);cursor:pointer;text-align:center;transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:6px;}
-    .feed-type-btn.active.formula{background:var(--blush);border-color:var(--rose-deep);color:var(--rose-deep);}
-    .feed-type-btn.active.breast{background:var(--breast-bg);border-color:var(--sage-deep);color:var(--sage-deep);}
-    .feed-type-btn.active.solid{background:var(--solid-bg);border-color:var(--solid-deep);color:var(--solid-deep);}
-    .new-food-toggle{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;}
-    .new-food-toggle input{width:20px;height:20px;accent-color:var(--solid-deep);}
-    .new-food-hint{font-size:11px;color:var(--text-soft);margin-top:4px;line-height:1.6;}
-    .tag-new{display:inline-block;background:var(--warn-bg);color:var(--warn);font-size:11px;font-weight:800;border-radius:8px;padding:1px 6px;margin-left:6px;}
-    .solid-summary{margin:0 16px 4px;background:var(--white);border-radius:var(--radius);padding:10px 14px;box-shadow:0 2px 10px var(--shadow);font-size:13px;color:var(--text-soft);display:none;}
-    .solid-summary b{color:var(--solid-deep);}
-    .solid-watch{margin-top:4px;color:var(--warn);font-size:12px;font-weight:600;}
-
-    /* ── MODALS ── */
-    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(61,44,40,0.5);z-index:200;align-items:flex-end;justify-content:center;}
-    .modal-overlay.open{display:flex;}
-    .modal{background:var(--cream);border-radius:28px 28px 0 0;padding:24px 20px 40px;width:100%;max-width:430px;animation:slideUp 0.3s ease;max-height:92vh;overflow-y:auto;}
-    .modal-handle{width:40px;height:4px;background:var(--rose);border-radius:2px;margin:0 auto 20px;opacity:0.5;}
-    .modal-title{font-family:'Nunito',sans-serif;font-size:20px;font-weight:900;color:var(--text);margin-bottom:20px;text-align:center;}
-    .form-group{margin-bottom:16px;}
-    .form-label{display:block;font-size:13px;font-weight:700;color:var(--text-soft);margin-bottom:8px;}
-    .form-input{width:100%;background:var(--white);border:2px solid transparent;border-radius:var(--radius-sm);padding:13px 16px;font-size:16px;font-family:'Noto Sans TC',sans-serif;color:var(--text);outline:none;transition:border-color 0.2s;box-shadow:0 2px 8px var(--shadow);}
-    .form-input:focus{border-color:var(--rose);}
-    .form-input::placeholder{color:#c8b0ac;}
-    .brand-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px;}
-    .brand-chip{background:var(--white);border:2px solid var(--blush);border-radius:16px;padding:5px 12px;font-size:12px;font-weight:600;color:var(--text-soft);cursor:pointer;transition:all 0.15s;}
-    .brand-chip.selected{background:var(--rose-deep);border-color:var(--rose-deep);color:white;}
-    .amount-stepper{display:flex;align-items:center;gap:12px;}
-    .stepper-btn{width:48px;height:48px;background:var(--blush);border:none;border-radius:14px;font-size:22px;font-weight:700;color:var(--rose-deep);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform 0.1s;}
-    .stepper-btn:active{transform:scale(0.9);}
-    .stepper-display{flex:1;display:flex;align-items:baseline;justify-content:center;gap:4px;font-family:'Nunito',sans-serif;font-size:28px;font-weight:900;color:var(--rose-deep);}
-    .amount-input{width:2.6em;text-align:center;font:inherit;color:inherit;background:transparent;border:2px dashed transparent;border-radius:10px;padding:2px 0;outline:none;-moz-appearance:textfield;appearance:textfield;cursor:text;}
-    .amount-input::-webkit-outer-spin-button,.amount-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
-    .amount-input:hover{border-color:var(--blush);}
-    .amount-input:focus{border-color:var(--rose);background:var(--white);}
-    .amount-slider{width:100%;margin:14px 0 2px;height:32px;accent-color:var(--rose-deep);cursor:pointer;}
-    .amount-scale{display:flex;justify-content:space-between;font-size:11px;color:var(--text-soft);padding:0 2px;}
-    .amount-hint{font-size:11px;color:var(--text-soft);text-align:center;margin-top:4px;}
-    .stepper-unit{font-size:14px;color:var(--text-soft);font-weight:600;}
-    .modal-actions{display:flex;gap:10px;margin-top:24px;}
-    .btn-cancel{flex:1;padding:15px;background:var(--blush);border:none;border-radius:var(--radius-sm);font-size:16px;font-family:'Nunito',sans-serif;font-weight:800;color:var(--text-soft);cursor:pointer;}
-    .btn-save{flex:2;padding:15px;background:linear-gradient(135deg,var(--rose-deep),#c45f54);border:none;border-radius:var(--radius-sm);font-size:16px;font-family:'Nunito',sans-serif;font-weight:800;color:white;cursor:pointer;}
-
-
-    /* ── AVATAR GRID ── */
-    .avatar-section-label{font-size:11px;font-weight:700;color:var(--text-soft);letter-spacing:0.5px;margin:12px 0 6px;}
-    .emoji-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:4px;}
-    .emoji-opt{width:100%;aspect-ratio:1;background:var(--white);border:2px solid var(--blush);border-radius:12px;font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.15s;}
-    .emoji-opt.selected{border-color:var(--rose-deep);background:var(--blush);transform:scale(1.1);}
-
-    /* ── GOAL MODAL ── */
-    .goal-preset-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
-    .goal-preset{background:var(--white);border:2px solid var(--blush);border-radius:14px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--text-soft);cursor:pointer;transition:all 0.15s;}
-    .goal-preset.selected{background:var(--rose-deep);border-color:var(--rose-deep);color:white;}
-    .goal-hint{font-size:12px;color:var(--text-soft);margin-top:6px;line-height:1.6;}
-
-    /* ── CONFIRM ── */
-    .confirm-overlay{display:none;position:fixed;inset:0;background:rgba(61,44,40,0.5);z-index:300;align-items:center;justify-content:center;padding:24px;}
-    .confirm-overlay.open{display:flex;}
-    .confirm-box{background:var(--white);border-radius:var(--radius);padding:28px 24px;width:100%;max-width:340px;text-align:center;animation:popIn 0.2s ease;}
-    @keyframes popIn{from{transform:scale(0.9);opacity:0}to{transform:scale(1);opacity:1}}
-    .confirm-emoji{font-size:36px;margin-bottom:12px;}
-    .confirm-title{font-family:'Nunito',sans-serif;font-size:18px;font-weight:800;margin-bottom:8px;}
-    .confirm-sub{font-size:14px;color:var(--text-soft);margin-bottom:24px;}
-    .confirm-actions{display:flex;gap:10px;}
-    .btn-cc{flex:1;padding:14px;background:var(--blush);border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:700;font-family:'Nunito',sans-serif;color:var(--text-soft);cursor:pointer;}
-    .btn-cd{flex:1;padding:14px;background:#e05252;border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:700;font-family:'Nunito',sans-serif;color:white;cursor:pointer;}
-
-    /* ── TOAST ── */
-    .toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(120px);background:var(--text);color:var(--cream);display:flex;align-items:center;gap:12px;padding:12px 20px;border-radius:20px;font-size:14px;font-weight:500;z-index:500;transition:transform 0.3s ease,opacity 0.3s ease;opacity:0;white-space:nowrap;pointer-events:none;}
-    .toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
-    .toast.has-action{pointer-events:auto;}
-    .toast-action{background:none;border:none;color:var(--rose);font-weight:800;font-size:14px;font-family:inherit;cursor:pointer;padding:4px 2px;}
-
-    /* ── LAST FEED ── */
-    .last-feed{margin:12px 16px 0;background:var(--white);border-radius:var(--radius);padding:12px 16px;box-shadow:0 2px 10px var(--shadow);display:flex;align-items:center;gap:12px;}
-    .last-feed-icon{font-size:24px;}
-    .last-feed-main{flex:1;min-width:0;}
-    .last-feed-label{font-size:12px;color:var(--text-soft);font-weight:700;}
-    .last-feed-ago{font-family:'Nunito','Noto Sans TC',sans-serif;font-size:24px;font-weight:900;color:var(--sky-deep);line-height:1.2;}
-    .last-feed-detail{font-size:12px;color:var(--text-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    .last-feed.warn .last-feed-ago{color:var(--warn);}
-
-    /* ── REPEAT BUTTON ── */
-    .repeat-btn{width:100%;margin-top:8px;background:var(--white);color:var(--rose-deep);border:2px solid var(--blush);border-radius:var(--radius);padding:11px 14px;font-size:15px;font-family:'Noto Sans TC',sans-serif;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 2px 10px var(--shadow);transition:transform 0.1s;}
-    .repeat-btn:active{transform:scale(0.97);}
-    .repeat-label{color:var(--text-soft);font-weight:600;font-size:13px;}
-
-    /* ── CHART ── */
-    .chart-section{margin:8px 16px 0;background:var(--white);border-radius:var(--radius);padding:14px 12px 10px;box-shadow:0 2px 10px var(--shadow);}
-    .chart-header{display:flex;align-items:center;justify-content:space-between;margin:0 4px 6px;}
-    .chart-title{font-size:13px;font-weight:700;color:var(--text-soft);}
-    .chart-tabs{display:flex;background:var(--blush);border-radius:10px;padding:2px;}
-    .chart-tab{border:none;background:none;font-size:12px;font-weight:700;color:var(--text-soft);padding:5px 12px;border-radius:8px;cursor:pointer;font-family:inherit;}
-    .chart-tab.active{background:var(--white);color:var(--rose-deep);box-shadow:0 1px 4px var(--shadow);}
+    /* ── 圖表 ── */
+    .chart{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:14px 12px 12px;}
     .chart-svg{width:100%;height:auto;display:block;}
-    .chart-grid{stroke:var(--blush);stroke-width:1;}
-    .chart-axis{font-size:10px;fill:var(--text-soft);font-family:'Nunito','Noto Sans TC',sans-serif;}
-    .chart-axis.sel{fill:var(--rose-deep);font-weight:800;}
-    .chart-val{font-size:10px;fill:var(--text);font-weight:700;font-family:'Nunito',sans-serif;}
-    .chart-bar-f{fill:var(--rose-deep);}
-    .chart-bar-b{fill:var(--sage-deep);}
-    .chart-hit{fill:transparent;}
+    .chart-grid{stroke:var(--line);stroke-width:1;}
+    .chart-axis{font-size:10px;fill:var(--ink-2);font-family:var(--num);}
+    .chart-axis.sel{fill:var(--ink);font-weight:700;}
+    .chart-val{font-size:10px;fill:var(--ink);font-weight:700;font-family:var(--num);paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round;}
+    .chart-bar-f{fill:var(--accent);}
+    .chart-bar-b{fill:var(--breast);}
+    .chart-hit{fill:transparent;transition:fill .2s;}
     .chart-col{cursor:pointer;}
-    .chart-col.sel .chart-hit{fill:var(--blush);opacity:0.6;}
-    .chart-goal{stroke:var(--gold-deep);stroke-width:1.5;stroke-dasharray:4 3;}
-    .chart-goal-label{font-size:10px;fill:var(--gold-deep);font-weight:700;}
-    .chart-legend{display:flex;gap:14px;justify-content:center;font-size:11px;color:var(--text-soft);margin-top:4px;}
-    .chart-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px;}
-    .chart-stats{text-align:center;font-size:12px;color:var(--text);font-weight:600;margin-top:6px;}
-    .chart-empty{text-align:center;font-size:13px;color:var(--text-soft);padding:36px 0;}
+    .chart-col.sel .chart-hit{fill:var(--sunken);}
+    .chart-goal{stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:3 3;}
+        .chart-svg.grow .chart-bars{transform-box:fill-box;transform-origin:50% 100%;animation:barGrow .55s var(--ease) both;animation-delay:calc(var(--i) * 16ms);}
+    .chart-svg.grow .chart-val{animation:fade .4s .3s both;}
+    .chart-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:8px 4px 0;font-size:12.5px;color:var(--ink-2);}
+    .legend{display:flex;gap:12px;}
+    .legend i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px;}
+    .legend i.dash{width:13px;height:0;border-radius:0;border-top:1.5px dashed var(--ink-3);vertical-align:3px;}
+    .chart-empty{text-align:center;font-size:13.5px;color:var(--ink-2);padding:40px 0;}
+
+    /* ── 分段切換（類型、圖表天數） ── */
+    .seg{position:relative;display:grid;grid-template-columns:repeat(var(--n,3),1fr);padding:3px;border-radius:12px;background:var(--sunken);}
+    .seg-thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n,3));border-radius:9px;background:var(--thumb);box-shadow:0 1px 3px rgba(0,0,0,.14);transform:translateX(calc(var(--i,0) * 100%));transition:transform .32s var(--spring);}
+    .seg-btn{position:relative;height:40px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14.5px;font-weight:600;color:var(--ink-2);transition:color .2s;}
+    .seg-btn .ic{width:18px;height:18px;}
+    .seg-btn.active{color:var(--ink);}
+    .seg-btn.active.formula .ic{color:var(--accent);}
+    .seg-btn.active.breast .ic{color:var(--breast);}
+    .seg-btn.active.solid .ic{color:var(--solid);}
+    .seg.small{width:124px;--n:2;border-radius:10px;}
+    .seg.small .seg-thumb{border-radius:7px;}
+    .seg.small .seg-btn{height:26px;font-size:12.5px;}
+
+    /* ── 底部操作列 ── */
+    .dock{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:480px;margin:0 auto;display:flex;gap:10px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 62%,transparent);}
+    .btn{height:54px;border-radius:17px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:700;transition:transform .12s var(--ease),opacity .2s,background .2s;}
+    .btn:active{transform:scale(.97);}
+    .btn:disabled{opacity:.45;pointer-events:none;}
+    .btn.primary{flex:1.25;background:var(--accent);color:var(--accent-ink);box-shadow:0 8px 18px -8px var(--accent);}
+    .btn.primary .ic{transition:transform .3s var(--spring);}
+    .btn.primary:active .ic{transform:rotate(90deg);}
+    .btn.quiet{flex:1;min-width:0;padding:0 12px;background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line),var(--shadow);}
+    .btn.quiet .ic{color:var(--accent);}
+    .btn.quiet.spin .ic{animation:spin .6s var(--ease);}
+    .repeat-txt{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.25;}
+    .repeat-txt b{font-size:15px;font-weight:700;}
+    .repeat-txt small{max-width:100%;font-size:12px;font-weight:500;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+    /* ── 底部面板 ── */
+    .overlay{display:none;position:fixed;inset:0;z-index:200;background:var(--scrim);align-items:flex-end;justify-content:center;}
+    .overlay.open{display:flex;animation:fade .22s ease-out both;}
+    .overlay.closing{animation:fadeOut .2s ease-in both;}
+    .sheet{position:relative;width:100%;max-width:480px;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;background:var(--bg);border-radius:26px 26px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.18);animation:sheetUp .36s var(--ease) both;}
+    .overlay.closing .sheet{animation:sheetDown .2s ease-in both;}
+    .sheet::before{content:'';position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line);}
+    .sheet-head{flex:none;display:flex;align-items:center;justify-content:space-between;padding:22px 12px 6px 20px;}
+    .sheet-head h3{font-size:19px;font-weight:800;}
+    .sheet-body.form{display:flex;flex-direction:column;}
+    .sheet-body.form.solid #foodSection{order:-1;}
+    .sheet-body.form.solid .field:first-child{order:-2;}
+    .sheet-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 20px 8px;}
+    .sheet-foot{flex:none;display:flex;gap:10px;padding:12px 20px calc(14px + env(safe-area-inset-bottom));}
+    .sheet-foot .btn{height:52px;}
+    .btn.secondary{flex:1;background:var(--sunken);color:var(--ink);}
+    .btn.save{flex:2;background:var(--accent);color:var(--accent-ink);}
+    .btn.danger{flex:1;background:var(--danger);color:#fff;}
+    @media (prefers-color-scheme: dark){ .btn.danger{color:#1c0f13;} }
+    .field{margin-bottom:18px;}
+    .label{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;font-size:13px;font-weight:600;color:var(--ink-2);}
+    .label small{font-size:12px;font-weight:400;color:var(--ink-3);}
+    .input{width:100%;height:50px;padding:0 14px;border-radius:var(--r-md);border:1.5px solid transparent;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);outline:none;transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;appearance:none;}
+    .input:focus{border-color:var(--accent);box-shadow:none;}
+    .input::placeholder{color:var(--ink-3);}
+    input[type="datetime-local"].input{min-width:0;text-align:left;font-family:var(--num);font-variant-numeric:tabular-nums;}
+    .hint{margin-top:8px;font-size:12.5px;line-height:1.55;color:var(--ink-2);}
+    .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px;}
+    .chip{height:34px;padding:0 13px;border-radius:17px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:13.5px;font-weight:500;color:var(--ink);transition:background .15s,color .15s,box-shadow .15s,transform .12s var(--ease);}
+    .chip:active{transform:scale(.94);}
+    .chip.selected{background:var(--ink);color:var(--bg);box-shadow:none;}
+    .amount{display:flex;align-items:center;gap:10px;}
+    .step{flex:none;width:52px;height:52px;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;color:var(--ink);transition:transform .1s var(--ease),background .15s;}
+    .step:active{transform:scale(.9);background:var(--sunken);}
+    .amount-num{flex:1;display:flex;align-items:baseline;justify-content:center;gap:5px;}
+    .amount-num.bump{animation:bump .22s var(--ease);}
+    .amount-input{width:1.9em;padding:0;text-align:center;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:44px;font-weight:700;line-height:1.15;background:transparent;border:none;border-bottom:2px dashed var(--line);border-radius:0;outline:none;-moz-appearance:textfield;appearance:textfield;}
+    .amount-input::-webkit-outer-spin-button,.amount-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+    .amount-input:focus{border-bottom-color:var(--accent);}
+    .amount-unit{font-size:16px;font-weight:600;color:var(--ink-2);}
+    .slider{-webkit-appearance:none;appearance:none;display:block;width:100%;height:36px;margin-top:10px;background:transparent;--p:24%;}
+    .slider::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--p),var(--sunken) var(--p));}
+    .slider::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--surface);border:2px solid var(--accent);box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .15s var(--spring);}
+    .slider:active::-webkit-slider-thumb{transform:scale(1.15);}
+    .slider::-moz-range-track{height:8px;border-radius:4px;background:var(--sunken);}
+    .slider::-moz-range-progress{height:8px;border-radius:4px;background:var(--accent);}
+    .slider::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--surface);border:2px solid var(--accent);}
+    .scale{display:flex;justify-content:space-between;padding:0 14px;font-family:var(--num);font-size:11.5px;color:var(--ink-3);}
+    .scale span{width:0;display:flex;justify-content:center;}
+    .check{position:relative;display:flex;align-items:center;gap:10px;margin-top:4px;font-size:15px;font-weight:500;}
+    .check input{position:absolute;opacity:0;pointer-events:none;}
+    .check-box{flex:none;width:24px;height:24px;border-radius:8px;box-shadow:inset 0 0 0 1.5px var(--ink-3);display:grid;place-items:center;color:var(--accent-ink);transition:background .15s,box-shadow .15s;}
+    .check-box .ic{width:16px;height:16px;stroke-width:2.6;transform:scale(0);transition:transform .25s var(--spring);}
+    .check input:checked + .check-box{background:var(--accent);box-shadow:none;}
+    .check input:checked + .check-box .ic{transform:scale(1);}
+
+    /* 日曆 */
+    .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+    .cal-month{font-size:17px;font-weight:700;font-family:var(--num);}
+    .cal-week,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+    .cal-week span{padding:6px 0;text-align:center;font-size:12px;color:var(--ink-2);}
+    .cal-day{position:relative;height:44px;border-radius:12px;display:grid;place-items:center;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:15px;font-weight:600;color:var(--ink);transition:background .15s,transform .12s var(--ease);}
+    .cal-day:active{transform:scale(.9);}
+    .cal-day.out{color:var(--ink-3);opacity:.45;pointer-events:none;}
+    .cal-day.today{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent);}
+    .cal-day.selected{background:var(--accent);color:var(--accent-ink);box-shadow:none;}
+    .cal-day.has-data::after{content:'';position:absolute;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--breast);}
+    .cal-day.selected.has-data::after{background:var(--accent-ink);opacity:.8;}
+    .cal-grid.flip{animation:fade .25s ease-out;}
+
+    /* 頭像 */
+    .avatars{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:10px;}
+    .avatar{aspect-ratio:1;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:23px;display:grid;place-items:center;transition:transform .2s var(--spring),box-shadow .15s,background .15s;}
+    .avatar.selected{box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-soft);transform:scale(1.08);}
+
+    /* 確認視窗 */
+    .overlay.center{align-items:center;padding:24px;z-index:300;}
+    .dialog{width:100%;max-width:320px;padding:22px 20px 16px;border-radius:22px;background:var(--bg);box-shadow:0 20px 50px rgba(0,0,0,.25);animation:pop .28s var(--spring) both;}
+    .overlay.closing .dialog{animation:fadeOut .16s ease-in both;}
+    .dialog h3{font-size:18px;font-weight:800;}
+    .dialog p{margin:6px 0 18px;font-size:14px;color:var(--ink-2);}
+    .dialog-act{display:flex;gap:10px;}
+    .dialog-act .btn{height:48px;}
+
+    /* 提示訊息 */
+    .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));z-index:500;max-width:calc(100% - 32px);display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:16px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.22);transform:translate(-50%,16px) scale(.96);opacity:0;pointer-events:none;transition:transform .32s var(--spring),opacity .2s;}
+    .toast.show{transform:translate(-50%,0) scale(1);opacity:1;}
+    .toast.has-action{pointer-events:auto;}
+    .toast-action{flex:none;color:var(--accent-soft);font-weight:700;font-size:14px;padding:4px 2px;}
+    @media (prefers-color-scheme: dark){ .toast-action{color:var(--accent);} }
+
+    /* 載入中骨架 */
+    .skel{display:none;}
+    body.loading .skel{display:block;}
+    body.loading #content{display:none;}
+    .skel-block{border-radius:var(--r-lg);background:linear-gradient(100deg,var(--sunken) 30%,var(--surface) 50%,var(--sunken) 70%);background-size:300% 100%;animation:shimmer 1.5s linear infinite;}
+    .skel-msg{margin-top:20px;text-align:center;font-size:14px;color:var(--ink-2);}
+    #content{animation:fade .35s ease-out;}
+    .day-area.swap-l{animation:swapL .28s var(--ease);}
+    .day-area.swap-r{animation:swapR .28s var(--ease);}
+
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+    @keyframes ping{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(2.6);opacity:0}}
+    @keyframes fade{from{opacity:0}to{opacity:1}}
+    @keyframes fadeOut{from{opacity:1}to{opacity:0}}
+    @keyframes pop{from{transform:scale(.86);opacity:0}to{transform:scale(1);opacity:1}}
+    @keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+    @keyframes sheetDown{from{transform:translateY(0)}to{transform:translateY(100%)}}
+    @keyframes rowIn{from{opacity:0;transform:translateY(-10px);max-height:0;padding-top:0;padding-bottom:0}to{opacity:1;transform:none;max-height:96px}}
+    @keyframes rowFlash{from{background:var(--accent-soft)}to{background:transparent}}
+    @keyframes rowOut{from{opacity:1;max-height:96px}to{opacity:0;transform:translateX(24px);max-height:0;padding-top:0;padding-bottom:0}}
+    @keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+    @keyframes sheen{to{transform:translateX(100%)}}
+    @keyframes draw{to{stroke-dashoffset:0}}
+    @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+    @keyframes swapL{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+    @keyframes swapR{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+    @media (prefers-reduced-motion: reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
+    }
   </style>
 </head>
-<body>
+<body class="loading">
 
-<!-- TOP BAR -->
-<div class="topbar">
-  <div class="topbar-title">🍼 寶寶奶粉紀錄</div>
-  <div class="topbar-right">
-    <div class="topbar-date" id="todayDate"></div>
-    <div class="sync-status">
-      <div class="sync-dot loading" id="syncDot"></div>
-      <span id="syncText" style="font-size:11px;color:var(--text-soft)">連線中…</span>
+<!-- 圖示（自己畫的線條圖示，24×24） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.75" y="5.25" width="16.5" height="15" rx="3.25"/><path d="M3.75 10h16.5M8.25 3.25v3.5M15.75 3.25v3.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9"/><path d="M19.5 4.5V9H15"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4.5 19.5h3.75L19 8.75 15.25 5 4.5 15.75v3.75Z"/><path d="m13 7.25 3.75 3.75"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 4h5M6.75 7l.8 11.1a2 2 0 0 0 2 1.9h4.9a2 2 0 0 0 2-1.9L17.25 7M10.25 11v5M13.75 11v5"/></symbol>
+    <symbol id="i-bottle" viewBox="0 0 24 24"><path d="M10 6.5C10 4.4 10.8 3 12 3s2 1.4 2 3.5"/><rect x="8" y="6.5" width="8" height="3" rx="1"/><path d="M8.75 9.5h6.5V18a3 3 0 0 1-3 3h-.5a3 3 0 0 1-3-3V9.5Z"/><path d="M8.75 13.5h2.5M8.75 16.75h2.5"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5c3.2 3.7 5.75 6.7 5.75 10.25a5.75 5.75 0 0 1-11.5 0C6.25 10.2 8.8 7.2 12 3.5Z"/><path d="M9.25 14.25a2.75 2.75 0 0 0 2.25 2.7"/></symbol>
+    <symbol id="i-bowl" viewBox="0 0 24 24"><path d="M3.5 11.5h17a8.5 8 0 0 1-17 0Z"/><path d="M9 20.5h6M13.5 11.5l4.25-7"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.75 12S6 5.75 12 5.75 21.25 12 21.25 12 18 18.25 12 18.25 2.75 12 2.75 12Z"/><circle cx="12" cy="12" r="2.75"/></symbol>
+  </defs>
+</svg>
+
+<!-- 頂部 -->
+<header class="top" id="top">
+  <div class="top-main">
+    <button class="date-btn" type="button" data-act="calendar" aria-label="開啟日曆">
+      <span class="date-main" id="dateNavLabel">今天</span>
+      <span class="date-sub" id="dateNavSub"></span>
+    </button>
+    <div class="top-actions">
+      <button class="pill-btn" type="button" id="backTodayBtn" data-act="today" hidden>回今天</button>
+      <button class="icon-btn" type="button" data-act="prev" aria-label="前一天"><svg class="ic"><use href="#i-left"/></svg></button>
+      <button class="icon-btn" type="button" id="nextDayBtn" data-act="next" aria-label="後一天"><svg class="ic"><use href="#i-right"/></svg></button>
+      <button class="icon-btn" type="button" data-act="calendar" aria-label="日曆"><svg class="ic"><use href="#i-cal"/></svg></button>
     </div>
   </div>
-</div>
-
-<!-- BABY BAR -->
-<div class="baby-bar" id="babyBar">
-  <div class="btn-add-baby" onclick="openBabyModal()">＋</div>
-</div>
-
-<!-- DATE NAV -->
-<div class="date-nav">
-  <button class="date-nav-btn" onclick="changeDay(-1)">‹</button>
-  <div class="date-nav-center" onclick="openCalendar()">
-    <div class="date-nav-label" id="dateNavLabel">—</div>
-    <div class="date-nav-sub" id="dateNavSub"></div>
-    <div class="date-cal-hint">📅 點此開啟日曆</div>
-    <div id="backTodayWrap"></div>
-  </div>
-  <button class="date-nav-btn" id="nextDayBtn" onclick="changeDay(1)">›</button>
-</div>
-
-<!-- LAST FEED -->
-<div class="last-feed" id="lastFeed" style="display:none">
-  <div class="last-feed-icon">⏱️</div>
-  <div class="last-feed-main">
-    <div class="last-feed-label">距上次餵奶</div>
-    <div class="last-feed-ago" id="lastFeedAgo">—</div>
-    <div class="last-feed-detail" id="lastFeedDetail"></div>
-  </div>
-</div>
-
-<!-- CALENDAR MODAL -->
-<div class="cal-overlay" id="calOverlay" onclick="handleCalOverlayClick(event)">
-  <div class="cal-modal">
-    <div class="cal-handle"></div>
-    <div class="cal-header">
-      <button class="cal-month-btn" onclick="changeCalMonth(-1)">‹</button>
-      <div class="cal-month-label" id="calMonthLabel"></div>
-      <button class="cal-month-btn" onclick="changeCalMonth(1)">›</button>
+  <div class="top-sub">
+    <div class="baby-bar" id="babyBar">
+      <button class="baby-add" type="button" data-act="add-baby" aria-label="新增寶寶"><svg class="ic"><use href="#i-plus"/></svg><span id="babyAddText" hidden>新增寶寶</span></button>
     </div>
-    <div class="cal-weekdays">
-      <div class="cal-weekday" style="color:#e05252">日</div>
-      <div class="cal-weekday">一</div><div class="cal-weekday">二</div>
-      <div class="cal-weekday">三</div><div class="cal-weekday">四</div>
-      <div class="cal-weekday">五</div>
-      <div class="cal-weekday" style="color:#7da880">六</div>
-    </div>
-    <div class="cal-grid" id="calGrid"></div>
-    <button class="cal-today-btn" onclick="calGoToday()">回到今天</button>
+    <div class="sync" role="status"><i class="sync-dot loading" id="syncDot"></i><span id="syncText">連線中</span></div>
   </div>
+</header>
+
+<main>
+  <!-- 載入中 -->
+  <div class="skel" aria-hidden="true">
+    <div class="skel-block" style="height:252px"></div>
+    <div class="skel-block" style="height:150px;margin-top:26px"></div>
+    <div class="skel-msg" id="skelMsg" hidden>連不上網路，資料還沒載入。</div>
+  </div>
+
+  <div id="content">
+    <section class="hero">
+      <div class="timer" id="lastFeed" hidden>
+        <div class="eyebrow"><i class="live"></i>距上次餵奶</div>
+        <div class="timer-value" id="lastFeedAgo"></div>
+        <div class="timer-detail" id="lastFeedDetail"></div>
+      </div>
+      <div class="day-area" id="dayArea">
+        <div class="today-head">
+          <span class="eyebrow" id="todayLabel">今日奶量</span>
+          <button class="link-btn" type="button" id="goalBtn" data-act="goal"><span id="goalBtnText">設定目標</span><svg class="ic"><use href="#i-right"/></svg></button>
+        </div>
+        <div class="today-num">
+          <span class="big" id="goalCurrent">0</span><span class="unit">ml</span>
+          <span class="today-status" id="goalStatus"></span>
+        </div>
+        <div class="bar" id="goalBar" hidden><i class="bar-f" id="barF"></i><i class="bar-b" id="barB"></i></div>
+        <div class="stats">
+          <div class="stat formula">
+            <span class="stat-k"><i></i>奶粉</span>
+            <span class="stat-v"><b id="formulaAmount">0</b>ml</span>
+            <span class="stat-s" id="formulaCount">0 次</span>
+          </div>
+          <div class="stat breast">
+            <span class="stat-k"><i></i>母乳</span>
+            <span class="stat-v"><b id="breastAmount">0</b>ml</span>
+            <span class="stat-s" id="breastCount">0 次</span>
+          </div>
+          <div class="stat solid">
+            <span class="stat-k"><i></i>副食品</span>
+            <span class="stat-v"><b id="solidCount">0</b>次</span>
+            <span class="stat-s" id="solidDetail">&nbsp;</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="notice" id="solidWatch" hidden></div>
+
+    <section class="sec">
+      <div class="sec-head"><h2 id="listHeader">今日紀錄</h2><span class="sec-meta" id="listCount"></span></div>
+      <div class="tl" id="recordsList"></div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head">
+        <h2>奶量趨勢</h2>
+        <div class="seg small" id="chartSeg">
+          <i class="seg-thumb"></i>
+          <button class="seg-btn" type="button" data-days="7">7 天</button>
+          <button class="seg-btn" type="button" data-days="30">30 天</button>
+        </div>
+      </div>
+      <div class="chart">
+        <div id="chartWrap"></div>
+        <div class="chart-foot">
+          <span class="legend"><span><i style="background:var(--accent)"></i>奶粉</span><span><i style="background:var(--breast)"></i>母乳</span><span id="goalLegend" hidden><i class="dash"></i><span id="goalLegendText"></span></span></span>
+          <span id="chartStats"></span>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- 底部操作列 -->
+<div class="dock">
+  <button class="btn quiet" type="button" id="repeatBtn" data-act="repeat" hidden>
+    <svg class="ic"><use href="#i-repeat"/></svg>
+    <span class="repeat-txt"><b>再來一筆</b><small id="repeatLabel"></small></span>
+  </button>
+  <button class="btn primary" type="button" id="addBtn" data-act="add"><svg class="ic"><use href="#i-plus"/></svg><span id="addBtnText">新增紀錄</span></button>
 </div>
 
-<!-- GOAL PROGRESS -->
-<div class="goal-section">
-  <div class="goal-header">
-    <div class="goal-title">🎯 當日目標</div>
-    <button class="goal-edit-btn" onclick="openGoalModal()">設定目標</button>
-  </div>
-  <div class="goal-numbers">
-    <span class="goal-current" id="goalCurrent">0</span>
-    <span class="goal-sep">/</span>
-    <span class="goal-target" id="goalTarget">—</span>
-    <span class="goal-unit">ml</span>
-  </div>
-  <div class="goal-bar-wrap"><div class="goal-bar-fill" id="goalBarFill" style="width:0%"></div></div>
-  <div class="goal-status">
-    <span id="goalStatusText" style="font-size:12px;color:var(--text-soft)">尚未設定目標</span>
-    <span class="badge" id="goalBadge"></span>
-  </div>
-</div>
+<!-- 新增／修改紀錄 -->
+<div class="overlay" id="modalOverlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="sheet-head"><h3 id="modalTitle">新增紀錄</h3><button class="icon-btn" type="button" data-close aria-label="關閉"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="sheet-body form" id="recordBody">
+      <div class="field">
+        <div class="seg" id="typeSeg">
+          <i class="seg-thumb"></i>
+          <button class="seg-btn formula active" type="button" id="typeFormula" data-type="formula"><svg class="ic"><use href="#i-bottle"/></svg>奶粉</button>
+          <button class="seg-btn breast" type="button" id="typeBreast" data-type="breast"><svg class="ic"><use href="#i-drop"/></svg>母乳</button>
+          <button class="seg-btn solid" type="button" id="typeSolid" data-type="solid"><svg class="ic"><use href="#i-bowl"/></svg>副食品</button>
+        </div>
+      </div>
 
+      <div class="field">
+        <div class="label"><span id="amountLabel">奶量</span><small id="amountLabelHint"></small></div>
+        <div class="amount">
+          <button class="step" type="button" data-step="-10" aria-label="減 10"><svg class="ic"><use href="#i-minus"/></svg></button>
+          <div class="amount-num" id="amountNum"><input type="number" id="amountDisplay" class="amount-input" inputmode="numeric" pattern="[0-9]*" min="0" max="999" value="120" aria-label="數量" /><span class="amount-unit" id="amountUnit">ml</span></div>
+          <button class="step" type="button" data-step="10" aria-label="加 10"><svg class="ic"><use href="#i-plus"/></svg></button>
+        </div>
+        <input type="range" id="amountSlider" class="slider" min="0" max="500" step="5" value="120" aria-label="數量滑桿" />
+        <div class="scale" aria-hidden="true"><span>0</span><span>100</span><span>200</span><span>300</span><span>400</span><span>500</span></div>
+      </div>
 
-<!-- SUMMARY CARDS -->
-<div class="summary-section">
-  <div class="card">
-    <div class="card-label">📊 當日總量</div>
-    <div><span class="card-value" id="totalAmount">0</span><span class="card-unit">ml</span></div>
-    <div class="card-sub" id="totalCount">共 0 次</div>
-  </div>
-  <div class="card lavender">
-    <div class="card-label">🍼 奶粉</div>
-    <div><span class="card-value" id="formulaAmount">0</span><span class="card-unit">ml</span></div>
-    <div class="card-sub" id="formulaCount">0 次</div>
-  </div>
-  <div class="card sage">
-    <div class="card-label">🤱 母乳</div>
-    <div><span class="card-value" id="breastAmount">0</span><span class="card-unit">ml</span></div>
-    <div class="card-sub" id="breastCount">0 次</div>
-  </div>
-</div>
+      <div class="field">
+        <label class="label" for="inputTime">時間</label>
+        <input type="datetime-local" class="input" id="inputTime" />
+      </div>
 
-<!-- SOLID FOOD SUMMARY -->
-<div class="solid-summary" id="solidSummary"></div>
+      <!-- 品牌（奶粉才顯示） -->
+      <div class="field" id="brandSection">
+        <div class="label">品牌</div>
+        <div class="chips" id="brandChips"></div>
+        <input type="text" class="input" id="inputBrand" placeholder="其他品牌" autocomplete="off" />
+      </div>
 
-<!-- ADD BUTTON -->
-<div class="add-btn-wrap">
-  <button class="add-btn" id="addBtn" onclick="openModal()">＋ 新增餵奶紀錄</button>
-  <button class="repeat-btn" id="repeatBtn" onclick="repeatLast()" style="display:none">↻ 再來一筆 <span class="repeat-label" id="repeatLabel"></span></button>
-</div>
+      <!-- 副食品才顯示 -->
+      <div class="field" id="foodSection" hidden>
+        <div class="label">吃了什麼<small>可多選</small></div>
+        <div class="chips" id="foodChips"></div>
+        <input type="text" class="input" id="inputFood" placeholder="其他食材，用「、」分開" autocomplete="off" />
+        <label class="check" style="margin-top:14px"><input type="checkbox" id="inputNewFood" /><span class="check-box"><svg class="ic"><use href="#i-check"/></svg></span>第一次吃的新食材</label>
+        <div class="hint">勾選後連續 3 天提醒觀察有沒有起疹、腹瀉或嘔吐。</div>
+      </div>
 
-<!-- RECORD LIST -->
-<div class="section-header" id="listHeader">📋 今日紀錄</div>
-<div class="records-list" id="recordsList"></div>
-
-<!-- CHART -->
-<div class="chart-section">
-  <div class="chart-header">
-    <div class="chart-title">📈 奶量趨勢</div>
-    <div class="chart-tabs">
-      <button class="chart-tab" data-days="7" onclick="setChartDays(7)">7 天</button>
-      <button class="chart-tab" data-days="30" onclick="setChartDays(30)">30 天</button>
-    </div>
-  </div>
-  <div id="chartWrap"></div>
-  <div class="chart-legend"><span><i style="background:var(--rose-deep)"></i>奶粉</span><span><i style="background:var(--sage-deep)"></i>母乳</span><span>點長條可跳到那天</span></div>
-  <div class="chart-stats" id="chartStats"></div>
-</div>
-<div style="height:90px"></div>
-
-<!-- ── ADD/EDIT RECORD MODAL ── -->
-<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-title" id="modalTitle">新增餵奶紀錄</div>
-
-    <!-- 類型選擇 -->
-    <div class="form-group">
-      <label class="form-label">🍽️ 類型</label>
-      <div class="feed-type-toggle">
-        <button class="feed-type-btn formula active" id="typeFormula" onclick="setFeedType('formula')">🍼 奶粉</button>
-        <button class="feed-type-btn breast" id="typeBreast" onclick="setFeedType('breast')">🤱 母乳</button>
-        <button class="feed-type-btn solid" id="typeSolid" onclick="setFeedType('solid')">🥣 副食品</button>
+      <div class="field">
+        <label class="label" for="inputNote">備註<small>選填</small></label>
+        <input type="text" class="input" id="inputNote" placeholder="例：喝得很好、有溢奶" autocomplete="off" />
       </div>
     </div>
-
-    <div class="form-group">
-      <label class="form-label">⏰ 時間</label>
-      <input type="datetime-local" class="form-input" id="inputTime" />
+    <div class="sheet-foot">
+      <button class="btn secondary" type="button" data-close>取消</button>
+      <button class="btn save" type="button" id="saveRecordBtn">儲存</button>
     </div>
-    <div class="form-group">
-      <label class="form-label" id="amountLabel">🍼 奶量（ml）</label>
-      <div class="amount-stepper">
-        <button class="stepper-btn" onclick="changeAmount(-10)">－</button>
-        <div class="stepper-display"><input type="number" id="amountDisplay" class="amount-input" inputmode="numeric" pattern="[0-9]*" min="0" max="999" value="120" aria-label="奶量（ml）" oninput="onAmountType(this.value)" onblur="commitAmountInput()" onkeydown="if(event.key==='Enter'){this.blur();}" onfocus="this.select()" /><span class="stepper-unit" id="amountUnit">ml</span></div>
-        <button class="stepper-btn" onclick="changeAmount(+10)">＋</button>
+  </div>
+</div>
+
+<!-- 日曆 -->
+<div class="overlay" id="calOverlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="選擇日期">
+    <div class="sheet-head" style="padding-bottom:0"><h3>選擇日期</h3><button class="icon-btn" type="button" data-close aria-label="關閉"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="sheet-body">
+      <div class="cal-head">
+        <button class="icon-btn" type="button" id="calPrev" aria-label="上個月"><svg class="ic"><use href="#i-left"/></svg></button>
+        <div class="cal-month" id="calMonthLabel"></div>
+        <button class="icon-btn" type="button" id="calNext" aria-label="下個月"><svg class="ic"><use href="#i-right"/></svg></button>
       </div>
-      <input type="range" id="amountSlider" class="amount-slider" min="0" max="500" step="5" value="120" aria-label="奶量滑桿" oninput="onAmountSlide(this.value)" />
-      <div class="amount-scale"><span>0</span><span>100</span><span>200</span><span>300</span><span>400</span><span>500</span></div>
-      <div class="amount-hint">拖動滑桿選擇，或點數字直接輸入</div>
+      <div class="cal-week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+      <div class="cal-grid" id="calGrid"></div>
     </div>
+    <div class="sheet-foot"><button class="btn secondary" type="button" id="calToday">回到今天</button></div>
+  </div>
+</div>
 
-    <!-- 品牌區（奶粉才顯示） -->
-    <div class="form-group" id="brandSection">
-      <label class="form-label">🏷️ 奶粉品牌</label>
-      <div class="brand-chips" id="brandChips"></div>
-      <input type="text" class="form-input" id="inputBrand" placeholder="或直接輸入品牌名稱" />
+<!-- 每日目標 -->
+<div class="overlay" id="goalModalOverlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="每日目標">
+    <div class="sheet-head"><h3>每日目標</h3><button class="icon-btn" type="button" data-close aria-label="關閉"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="sheet-body">
+      <div class="field">
+        <label class="label" for="inputGoal">一天的奶量<small>ml</small></label>
+        <div class="chips" id="goalPresets"></div>
+        <input type="number" class="input num" id="inputGoal" inputmode="numeric" placeholder="自訂" min="100" max="5000" step="50" />
+        <div class="hint">新生兒約 400–600 ml，3 個月以上約 700–900 ml。實際請依醫師建議。</div>
+      </div>
     </div>
-
-    <!-- 副食品區（副食品才顯示） -->
-    <div class="form-group" id="foodSection" style="display:none">
-      <label class="form-label">🥕 吃了什麼（可多選）</label>
-      <div class="brand-chips" id="foodChips"></div>
-      <input type="text" class="form-input" id="inputFood" placeholder="或直接輸入，多種用「、」分開" oninput="syncFoodChips()" />
-      <label class="new-food-toggle"><input type="checkbox" id="inputNewFood" /> 🆕 第一次吃的新食材</label>
-      <div class="new-food-hint">勾選後會提醒觀察 3 天有沒有起疹子、腹瀉、嘔吐等反應。</div>
-    </div>
-
-    <div class="form-group">
-      <label class="form-label">📝 備註（選填）</label>
-      <input type="text" class="form-input" id="inputNote" placeholder="例：喝得很好、有溢奶…" />
-    </div>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal()">取消</button>
-      <button class="btn-save" onclick="saveRecord()">💾 儲存</button>
+    <div class="sheet-foot">
+      <button class="btn secondary" type="button" data-close>取消</button>
+      <button class="btn save" type="button" id="saveGoalBtn">儲存</button>
     </div>
   </div>
 </div>
 
-
-<!-- ── GOAL MODAL ── -->
-<div class="modal-overlay" id="goalModalOverlay" onclick="handleGoalOverlayClick(event)">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-title">🎯 設定每日目標</div>
-    <div class="form-group">
-      <label class="form-label">目標奶量（ml）</label>
-      <div class="goal-preset-chips" id="goalPresets"></div>
-      <input type="number" class="form-input" id="inputGoal" placeholder="或直接輸入數字" min="100" max="5000" step="50" />
-      <div class="goal-hint">💡 新生兒約 400–600 ml／天，3個月以上約 700–900 ml，請依醫師建議。</div>
+<!-- 寶寶 -->
+<div class="overlay" id="babyModalOverlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="babyModalTitle">
+    <div class="sheet-head"><h3 id="babyModalTitle">新增寶寶</h3><button class="icon-btn" type="button" data-close aria-label="關閉"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="sheet-body">
+      <div class="field">
+        <label class="label" for="inputBabyName">名字</label>
+        <input type="text" class="input" id="inputBabyName" placeholder="例：小明" maxlength="10" autocomplete="off" />
+      </div>
+      <div class="field">
+        <div class="label">頭像</div>
+        <div class="avatars" id="emojiGridBaby"></div>
+        <div class="avatars" id="emojiGridOther"></div>
+      </div>
     </div>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeGoalModal()">取消</button>
-      <button class="btn-save" onclick="saveGoal()">💾 儲存</button>
-    </div>
-  </div>
-</div>
-
-<!-- ── BABY MODAL ── -->
-<div class="modal-overlay" id="babyModalOverlay" onclick="handleBabyOverlayClick(event)">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-title" id="babyModalTitle">新增寶寶</div>
-    <div class="form-group">
-      <label class="form-label">👶 寶寶名字</label>
-      <input type="text" class="form-input" id="inputBabyName" placeholder="例：小明、寶寶" maxlength="10" />
-    </div>
-    <div class="form-group">
-      <label class="form-label">🎨 選擇頭像</label>
-      <div class="avatar-section-label">👶 寶寶（不同膚色）</div>
-      <div class="emoji-grid" id="emojiGridBaby"></div>
-      <div class="avatar-section-label">🐾 動物 & 其他</div>
-      <div class="emoji-grid" id="emojiGridOther"></div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeBabyModal()">取消</button>
-      <button class="btn-save" onclick="saveBaby()">💾 儲存</button>
+    <div class="sheet-foot">
+      <button class="btn secondary" type="button" data-close>取消</button>
+      <button class="btn save" type="button" id="saveBabyBtn">儲存</button>
     </div>
   </div>
 </div>
 
-<!-- DELETE CONFIRM -->
-<div class="confirm-overlay" id="confirmOverlay">
-  <div class="confirm-box">
-    <div class="confirm-emoji">🗑️</div>
-    <div class="confirm-title">確定要刪除？</div>
-    <div class="confirm-sub">這筆紀錄將永久刪除，無法還原。</div>
-    <div class="confirm-actions">
-      <button class="btn-cc" onclick="closeConfirm()">取消</button>
-      <button class="btn-cd" onclick="confirmDelete()">刪除</button>
+<!-- 刪除確認 -->
+<div class="overlay center" id="confirmOverlay">
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h3 id="confirmTitle">刪除這筆紀錄？</h3>
+    <p>刪除後無法復原。</p>
+    <div class="dialog-act">
+      <button class="btn secondary" type="button" data-close>取消</button>
+      <button class="btn danger" type="button" id="confirmDeleteBtn">刪除</button>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
@@ -522,6 +613,12 @@
   const AVATARS_OTHER = ['🐣','🐥','🌸','⭐','🌈','🦋','🐧','🐨','🐼','🐸','🦊','🐰'];
   // 距上次餵奶超過幾小時就用橘色提醒
   const LAST_FEED_WARN_HOURS = 3;
+  const TYPES = ['formula','breast','solid'];
+  const SLIDER_MAX = 500;
+
+  const $ = id => document.getElementById(id);
+  const ic = (name,cls='') => `<svg class="ic${cls?' '+cls:''}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ── State ──
   let records=[], babies=[];
@@ -543,16 +640,66 @@
     renderDateNav();
     buildBrandChips(); buildFoodChips();
     buildAvatarGrids();
-    buildGoalPresets();
     loadGoal();
     renderChartTabs();
-    document.getElementById('recordsList').addEventListener('click',e=>{
-      const b=e.target.closest('[data-act]'); if(!b) return;
-      if(b.dataset.act==='edit') openEditModal(b.dataset.id); else askDelete(b.dataset.id);
-    });
+    bindEvents();
     setInterval(tick,30000);
     document.addEventListener('visibilitychange',()=>{ if(!document.hidden) tick(); });
     connectFirebase();
+  }
+
+  // 所有按鈕都在這裡綁定（不把資料拼進 onclick）
+  function bindEvents(){
+    document.addEventListener('click',e=>{
+      const closer=e.target.closest('[data-close]');
+      if(closer){ closeOverlay(closer.closest('.overlay')); return; }
+      if(e.target.classList.contains('overlay')){ closeOverlay(e.target); return; }
+      const a=e.target.closest('[data-act]'); if(!a) return;
+      switch(a.dataset.act){
+        case 'calendar': openCalendar(); break;
+        case 'today': goToToday(); break;
+        case 'prev': changeDay(-1); break;
+        case 'next': changeDay(1); break;
+        case 'add-baby': openBabyModal(); break;
+        case 'goal': openGoalModal(); break;
+        case 'add': openModal(); break;
+        case 'repeat': repeatLast(); break;
+        case 'edit': openEditModal(a.dataset.key); break;
+        case 'delete': askDelete(a.dataset.key); break;
+      }
+    });
+    document.addEventListener('keydown',e=>{
+      if(e.key!=='Escape') return;
+      const open=[...document.querySelectorAll('.overlay.open:not(.closing)')].pop();
+      if(open) closeOverlay(open);
+    });
+    window.addEventListener('scroll',()=>$('top').classList.toggle('scrolled',window.scrollY>4),{passive:true});
+
+    $('typeSeg').addEventListener('click',e=>{ const b=e.target.closest('[data-type]'); if(b) setFeedType(b.dataset.type); });
+    $('chartSeg').addEventListener('click',e=>{ const b=e.target.closest('[data-days]'); if(b) setChartDays(parseInt(b.dataset.days)); });
+    $('chartWrap').addEventListener('click',e=>{ const c=e.target.closest('[data-day]'); if(c){ const [y,m,d]=c.dataset.day.split(',').map(Number); chartGoDay(y,m,d); } });
+    document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>changeAmount(Number(b.dataset.step))));
+    const amt=$('amountDisplay');
+    amt.addEventListener('input',()=>{ onAmountType(amt.value); fitAmount(); });
+    amt.addEventListener('blur',commitAmountInput);
+    amt.addEventListener('focus',()=>amt.select());
+    amt.addEventListener('keydown',e=>{ if(e.key==='Enter') amt.blur(); });
+    $('amountSlider').addEventListener('input',e=>setAmount(Number(e.target.value),'slider'));
+    $('brandChips').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(c){ $('inputBrand').value=c.classList.contains('selected')?'':c.textContent; syncBrandChips(); } });
+    $('inputBrand').addEventListener('input',syncBrandChips);
+    $('foodChips').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(c) toggleFood(c.textContent); });
+    $('inputFood').addEventListener('input',syncFoodChips);
+    $('saveRecordBtn').addEventListener('click',saveRecord);
+    $('calPrev').addEventListener('click',()=>changeCalMonth(-1));
+    $('calNext').addEventListener('click',()=>changeCalMonth(1));
+    $('calToday').addEventListener('click',()=>{ closeOverlay($('calOverlay')); goToToday(); });
+    $('calGrid').addEventListener('click',e=>{ const c=e.target.closest('[data-date]'); if(c){ const [y,m,d]=c.dataset.date.split(',').map(Number); calSelectDay(y,m,d); } });
+    $('goalPresets').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(c){ $('inputGoal').value=c.dataset.v; syncGoalPresets(); } });
+    $('inputGoal').addEventListener('input',syncGoalPresets);
+    $('saveGoalBtn').addEventListener('click',saveGoal);
+    document.querySelectorAll('.avatars').forEach(g=>g.addEventListener('click',e=>{ const c=e.target.closest('.avatar'); if(c){ selectedAvatar=c.textContent; syncAvatars(); } }));
+    $('saveBabyBtn').addEventListener('click',saveBaby);
+    $('confirmDeleteBtn').addEventListener('click',confirmDelete);
   }
 
   // 每 30 秒：更新「距上次餵奶」，並處理跨過午夜
@@ -575,7 +722,7 @@
 
   function connectFirebase(){
     try{
-      setSyncStatus('loading','連線中…');
+      setSyncStatus('loading','連線中');
       const app=initializeApp(FIREBASE_CONFIG);
       db=getDatabase(app);
       onValue(ref(db,'.info/connected'),snap=>{ online=!!snap.val(); updateSync(); });
@@ -589,7 +736,7 @@
       onValue(ref(db,'records'),snap=>{
         const d=snap.val();
         records=d?Object.entries(d).map(([k,v])=>({...v,fbKey:k})):[];
-        loaded=true;
+        if(!loaded){ loaded=true; document.body.classList.remove('loading'); }
         renderAll();
         updateSync();
       },()=>setSyncStatus('err','連線失敗'));
@@ -597,32 +744,44 @@
   }
 
   function setSyncStatus(s,t){
-    document.getElementById('syncDot').className='sync-dot '+s;
-    document.getElementById('syncText').textContent=t;
+    $('syncDot').className='sync-dot '+s;
+    $('syncText').textContent=t;
   }
 
   // 已同步／離線（含待上傳筆數）／連線中
   function updateSync(){
-    if(online) setSyncStatus(pendingWrites?'loading':'ok',pendingWrites?`上傳中 ${pendingWrites} 筆`:(loaded?'已同步':'連線中…'));
+    if(online) setSyncStatus(pendingWrites?'loading':'ok',pendingWrites?`上傳中 ${pendingWrites} 筆`:(loaded?'已同步':'連線中'));
     else if(loaded) setSyncStatus('err',pendingWrites?`離線・${pendingWrites} 筆待上傳`:'離線');
-    else if(connectSlow) setSyncStatus('err','連不上網路');
+    else if(connectSlow){ setSyncStatus('err','連不上網路'); $('skelMsg').hidden=false; }
   }
 
   function setCurrentBaby(id){ currentBabyId=id; lsSet('baby_current_id',id||''); }
 
-  // 寫入 Firebase：不等伺服器回應（離線時 Firebase 會自動排隊補傳），失敗才提示
+  // 寫入 Firebase：不等伺服器回應（離線時 Firebase 會先排隊，連上後補傳），失敗才提示
   function fbWrite(promise,failMsg){
     pendingWrites++; updateSync();
     Promise.resolve(promise)
-      .catch(err=>{ console.error(err); showToast(failMsg||'⚠️ 儲存失敗，請檢查網路'); })
+      .catch(err=>{ console.error(err); showToast(failMsg||'儲存失敗，請檢查網路'); })
       .finally(()=>{ pendingWrites=Math.max(0,pendingWrites-1); updateSync(); });
   }
   // 離線時寫入只排在記憶體裡，關掉 App 就沒了，所以要講清楚
-  function savedMsg(msg){ return online?msg:'離線中，已先記下；連上網路前請別關閉 App'; }
+  function savedMsg(msg){ return online?msg:'離線中，已先記下。連上網路前請別關閉 App'; }
 
-  // ── Date Nav ──
-  window.changeDay=function(d){ viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth(),viewDate.getDate()+d); renderDateNav(); renderAll(); }
-  window.goToToday=function(){ setViewDateToToday(); renderDateNav(); renderAll(); }
+  // ── 日期切換 ──
+  function setViewDate(d){
+    const dir=d-viewDate;
+    viewDate=d; renderDateNav(); renderAll();
+    if(dir) swapAnim(dir<0?-1:1);
+  }
+  function changeDay(d){ setViewDate(new Date(viewDate.getFullYear(),viewDate.getMonth(),viewDate.getDate()+d)); }
+  function goToToday(){ const n=new Date(); setViewDate(new Date(n.getFullYear(),n.getMonth(),n.getDate())); }
+  function swapAnim(dir){
+    if(reduceMotion) return;
+    ['dayArea','recordsList'].forEach(id=>{
+      const el=$(id); el.classList.remove('day-area','swap-l','swap-r'); void el.offsetWidth;
+      el.classList.add('day-area',dir<0?'swap-l':'swap-r');
+    });
+  }
 
   function isViewingToday(){ return dayKey(viewDate)===dayKey(new Date()); }
 
@@ -635,19 +794,37 @@
     if(diff===0){label='今天';sub=full;}
     else if(diff===-1){label='昨天';sub=full;}
     else{label=full;sub=diff<0?`${Math.abs(diff)} 天前`:''}
-    document.getElementById('dateNavLabel').textContent=label;
-    document.getElementById('dateNavSub').textContent=sub!==label?sub:'';
-    document.getElementById('backTodayWrap').innerHTML=isViewingToday()?'':`<span class="date-nav-today" onclick="goToToday()">回到今天</span>`;
-    document.getElementById('nextDayBtn').disabled=isViewingToday();
-    document.getElementById('todayDate').textContent=today.toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'short'});
+    $('dateNavLabel').textContent=label;
+    $('dateNavSub').textContent=sub;
+    $('backTodayBtn').hidden=isViewingToday();
+    $('nextDayBtn').disabled=isViewingToday();
   }
 
-  // ── Calendar ──
-  window.openCalendar=function(){ calDate=new Date(viewDate.getFullYear(),viewDate.getMonth(),1); renderCalendar(); document.getElementById('calOverlay').classList.add('open'); }
-  window.handleCalOverlayClick=e=>{ if(e.target===document.getElementById('calOverlay')) closeCalendar(); }
-  function closeCalendar(){ document.getElementById('calOverlay').classList.remove('open'); }
-  window.changeCalMonth=function(d){ calDate=new Date(calDate.getFullYear(),calDate.getMonth()+d,1); renderCalendar(); }
-  window.calGoToday=function(){ const n=new Date(); calDate=new Date(n.getFullYear(),n.getMonth(),1); renderCalendar(); }
+  // ── 面板開關（帶進出場動畫）──
+  function openOverlay(el){
+    clearTimeout(el._closeTimer);
+    el.classList.remove('closing'); el.classList.add('open');
+    document.body.classList.add('lock');
+    const body=el.querySelector('.sheet-body'); if(body) body.scrollTop=0;
+  }
+  function closeOverlay(el){
+    if(!el||!el.classList.contains('open')||el.classList.contains('closing')) return;
+    if(el.id==='modalOverlay') editingRecordId=null;
+    if(el.id==='babyModalOverlay') editingBabyId=null;
+    if(el.id==='confirmOverlay') deletingId=null;
+    el.classList.add('closing');
+    el._closeTimer=setTimeout(()=>{
+      el.classList.remove('open','closing');
+      if(!document.querySelector('.overlay.open')) document.body.classList.remove('lock');
+    },reduceMotion?0:200);
+  }
+
+  // ── 日曆 ──
+  function openCalendar(){ calDate=new Date(viewDate.getFullYear(),viewDate.getMonth(),1); renderCalendar(); openOverlay($('calOverlay')); }
+  function changeCalMonth(d){
+    calDate=new Date(calDate.getFullYear(),calDate.getMonth()+d,1); renderCalendar();
+    const g=$('calGrid'); g.classList.remove('flip'); void g.offsetWidth; g.classList.add('flip');
+  }
 
   function getRecordDates(){
     const s=new Set();
@@ -657,7 +834,7 @@
 
   function renderCalendar(){
     const year=calDate.getFullYear(),month=calDate.getMonth();
-    document.getElementById('calMonthLabel').textContent=`${year} 年 ${month+1} 月`;
+    $('calMonthLabel').textContent=`${year} 年 ${month+1} 月`;
     const today=new Date();
     const todayKey=dayKey(today);
     const selKey=dayKey(viewDate);
@@ -666,64 +843,49 @@
     const daysInMonth=new Date(year,month+1,0).getDate();
     const daysInPrev=new Date(year,month,0).getDate();
     let html='';
-    for(let i=firstDay-1;i>=0;i--) html+=`<div class="cal-day other-month"><span class="cal-day-num">${daysInPrev-i}</span></div>`;
+    for(let i=firstDay-1;i>=0;i--) html+=`<span class="cal-day out">${daysInPrev-i}</span>`;
     for(let d=1;d<=daysInMonth;d++){
       const key=dayKey(new Date(year,month,d));
       const isFuture=new Date(year,month,d)>today;
-      let cls='cal-day'+(key===todayKey?' today':'')+(key===selKey?' selected':'')+(recDates.has(key)?' has-data':'')+(isFuture?' other-month':'');
-      const click=isFuture?'':` onclick="calSelectDay(${year},${month},${d})"`;
-      html+=`<div class="${cls}"${click}><span class="cal-day-num">${d}</span></div>`;
+      const cls='cal-day'+(key===todayKey?' today':'')+(key===selKey?' selected':'')+(recDates.has(key)?' has-data':'')+(isFuture?' out':'');
+      html+=isFuture?`<span class="${cls}">${d}</span>`:`<button type="button" class="${cls}" data-date="${year},${month},${d}">${d}</button>`;
     }
-    const remaining=42-(firstDay+daysInMonth);
-    for(let d=1;d<=remaining;d++) html+=`<div class="cal-day other-month"><span class="cal-day-num">${d}</span></div>`;
-    document.getElementById('calGrid').innerHTML=html;
+    const remaining=(7-(firstDay+daysInMonth)%7)%7;
+    for(let d=1;d<=remaining;d++) html+=`<span class="cal-day out">${d}</span>`;
+    $('calGrid').innerHTML=html;
   }
 
-  window.calSelectDay=function(y,m,d){ viewDate=new Date(y,m,d); renderDateNav(); renderAll(); closeCalendar(); }
+  function calSelectDay(y,m,d){ closeOverlay($('calOverlay')); setViewDate(new Date(y,m,d)); }
 
-  // ── Goal ──
+  // ── 每日目標 ──
   function loadGoal(){ const s=lsGet('baby_goal_ml'); goalMl=s?parseInt(s)||0:0; }
   function buildGoalPresets(){
-    document.getElementById('goalPresets').innerHTML=GOAL_PRESETS.map(v=>
-      `<div class="goal-preset${v===goalMl?' selected':''}" onclick="selectGoalPreset(this,${v})">${v} ml</div>`
-    ).join('');
+    $('goalPresets').innerHTML=GOAL_PRESETS.map(v=>`<button type="button" class="chip num" data-v="${v}">${v}</button>`).join('');
+    syncGoalPresets();
   }
-  window.selectGoalPreset=function(el,v){ document.querySelectorAll('.goal-preset').forEach(e=>e.classList.remove('selected')); el.classList.add('selected'); document.getElementById('inputGoal').value=v; }
-  window.openGoalModal=function(){ document.getElementById('inputGoal').value=goalMl||''; buildGoalPresets(); document.getElementById('goalModalOverlay').classList.add('open'); }
-  window.closeGoalModal=function(){ document.getElementById('goalModalOverlay').classList.remove('open'); }
-  window.handleGoalOverlayClick=e=>{ if(e.target===document.getElementById('goalModalOverlay')) closeGoalModal(); }
-  window.saveGoal=function(){
-    const v=parseInt(document.getElementById('inputGoal').value);
-    if(!v||v<100){ showToast('⚠️ 請輸入至少 100 ml 的目標'); return; }
-    goalMl=v; lsSet('baby_goal_ml',String(goalMl)); closeGoalModal(); renderGoalBar(); renderChart(); showToast('🎯 目標已設定！');
+  function syncGoalPresets(){
+    const v=parseInt($('inputGoal').value);
+    document.querySelectorAll('#goalPresets .chip').forEach(c=>c.classList.toggle('selected',Number(c.dataset.v)===v));
   }
-
-  function renderGoalBar(){
-    const total=sumAmount(getViewDateRecords());
-    document.getElementById('goalCurrent').textContent=total;
-    if(!goalMl){ document.getElementById('goalTarget').textContent='—'; document.getElementById('goalBarFill').style.width='0%'; document.getElementById('goalStatusText').textContent='尚未設定目標'; document.getElementById('goalBadge').textContent=''; return; }
-    const pct=Math.min(100,Math.round(total/goalMl*100));
-    const done=total>=goalMl;
-    document.getElementById('goalTarget').textContent=goalMl;
-    const fill=document.getElementById('goalBarFill');
-    fill.style.width=pct+'%'; fill.className='goal-bar-fill'+(done?' done':'');
-    if(done){ document.getElementById('goalStatusText').textContent=`🎉 已達成！超出 ${total-goalMl} ml`; document.getElementById('goalBadge').textContent='達標 ✓'; document.getElementById('goalBadge').className='badge badge-done'; }
-    else{ document.getElementById('goalStatusText').textContent=`還差 ${goalMl-total} ml 達成（${pct}%）`; document.getElementById('goalBadge').textContent=`${pct}%`; document.getElementById('goalBadge').className='badge badge-progress'; }
+  function openGoalModal(){ $('inputGoal').value=goalMl||''; buildGoalPresets(); openOverlay($('goalModalOverlay')); }
+  function saveGoal(){
+    const v=parseInt($('inputGoal').value);
+    if(!v||v<100){ showToast('目標至少要 100 ml'); return; }
+    goalMl=v; lsSet('baby_goal_ml',String(goalMl)); closeOverlay($('goalModalOverlay')); renderToday(); renderChart(); showToast(`目標已設為 ${goalMl} ml`);
   }
 
   // ── Render ──
-  function renderAll(){ renderSummary(); renderGoalBar(); renderLastFeed(); renderChart(); renderList(); updateAddBtn(); }
+  function renderAll(){ renderToday(); renderSolidWatch(); renderLastFeed(); renderChart(); renderList(); updateAddBtn(); }
 
   function updateAddBtn(){
-    const btn=document.getElementById('addBtn');
-    btn.disabled=!currentBabyId;
-    btn.textContent=currentBabyId?(isViewingToday()?'＋ 新增紀錄':'＋ 補登這天的紀錄'):'＋ 請先新增寶寶';
+    $('addBtn').disabled=!currentBabyId;
+    $('addBtnText').textContent=currentBabyId?(isViewingToday()?'新增紀錄':'補登這天'):'先新增寶寶';
     const last=getLastRecord();
-    const rep=document.getElementById('repeatBtn');
-    if(!currentBabyId||!last||!isViewingToday()){ rep.style.display='none'; return; }
-    rep.style.display='flex';
+    const rep=$('repeatBtn');
+    if(!currentBabyId||!last||!isViewingToday()){ rep.hidden=true; return; }
+    rep.hidden=false;
     const what=last.feedType==='breast'?'母乳':(last.brand||'奶粉');
-    document.getElementById('repeatLabel').textContent=`${last.amount} ml・${what}`;
+    $('repeatLabel').textContent=`${last.amount} ml・${what}`;
   }
 
   function babyRecords(){ return currentBabyId?records.filter(r=>r.babyId===currentBabyId):[]; }
@@ -744,76 +906,124 @@
 
   function sumAmount(recs){ return recs.reduce((s,r)=>s+(Number(r.amount)||0),0); }
 
-  function renderSummary(){
-    const recs=getViewDateRecords();
-    const formulaRecs=recs.filter(r=>r.feedType!=='breast');
-    const breastRecs=recs.filter(r=>r.feedType==='breast');
-    const baby=babies.find(b=>b.id===currentBabyId);
-    document.getElementById('totalAmount').textContent=sumAmount(recs);
-    document.getElementById('totalCount').textContent=`共 ${recs.length} 次`;
-    document.getElementById('formulaAmount').textContent=sumAmount(formulaRecs);
-    document.getElementById('formulaCount').textContent=`${formulaRecs.length} 次`;
-    document.getElementById('breastAmount').textContent=sumAmount(breastRecs);
-    document.getElementById('breastCount').textContent=`${breastRecs.length} 次`;
-    document.getElementById('listHeader').textContent=`📋 ${baby?baby.name+' ':''}${isViewingToday()?'今日':'當日'}紀錄`;
-    renderSolidSummary();
+  // 舊紀錄可能有小數（例如 62.5），加總後最多顯示一位小數
+  function fmtNum(n){ return String(Math.round((Number(n)||0)*10)/10); }
+
+  // 數字跳動：從舊值滾到新值
+  function animateNumber(el,to){
+    to=Number(to)||0;
+    const from=el._v===undefined?0:el._v;
+    el._v=to;
+    cancelAnimationFrame(el._raf);
+    if(reduceMotion||from===to||document.hidden||!loaded){ el.textContent=fmtNum(to); return; }
+    const t0=performance.now(), dur=Math.min(750,280+Math.abs(to-from)*0.7);
+    const step=now=>{
+      const k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,3);
+      el.textContent=k<1?Math.round(from+(to-from)*e):fmtNum(to);
+      if(k<1) el._raf=requestAnimationFrame(step);
+    };
+    el._raf=requestAnimationFrame(step);
   }
 
-  // ── 副食品摘要＋新食材觀察提醒 ──
+  // ── 今日奶量、目標進度、三類小計 ──
+  let goalState={key:'',done:false};
+  function renderToday(){
+    const all=getViewDateRecords(true);
+    const formulaRecs=all.filter(r=>!isSolid(r)&&r.feedType!=='breast');
+    const breastRecs=all.filter(r=>r.feedType==='breast');
+    const solids=all.filter(isSolid);
+    const f=sumAmount(formulaRecs), b=sumAmount(breastRecs), total=f+b;
+    const today=isViewingToday();
+
+    $('todayLabel').textContent=today?'今日奶量':'當日奶量';
+    animateNumber($('goalCurrent'),total);
+    animateNumber($('formulaAmount'),f);
+    animateNumber($('breastAmount'),b);
+    animateNumber($('solidCount'),solids.length);
+    $('formulaCount').textContent=`${formulaRecs.length} 次`;
+    $('breastCount').textContent=`${breastRecs.length} 次`;
+    const g=sumAmount(solids);
+    const foods=[...new Set(solids.flatMap(foodList))];
+    $('solidDetail').textContent=[g>0?`${fmtNum(g)} g`:'',foods.join('、')].filter(Boolean).join('・')||'\u00a0';
+
+    const bar=$('goalBar'), status=$('goalStatus');
+    $('goalBtnText').textContent=goalMl?`目標 ${goalMl} ml`:'設定目標';
+    if(!goalMl){ bar.hidden=true; status.textContent=''; status.className='today-status'; goalState={key:'',done:false}; return; }
+    bar.hidden=false;
+    const pf=Math.min(100,f/goalMl*100), pb=Math.min(100-pf,b/goalMl*100);
+    $('barF').style.width=pf+'%'; $('barB').style.width=pb+'%';
+    $('barF').classList.toggle('split',pf>0&&pb>0);
+    const done=total>=goalMl;
+    // 達標的那一刻（同一個寶寶、同一天，由未達標變成達標）才播一次動畫
+    const key=currentBabyId+'|'+dayKey(viewDate)+'|'+goalMl;
+    const justDone=done&&!goalState.done&&goalState.key===key&&today;
+    goalState={key,done};
+    status.className='today-status'+(done?' done':'')+(justDone?' celebrate':'');
+    status.innerHTML=done?`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>已達標${total>goalMl?`，多 ${fmtNum(total-goalMl)} ml`:''}`:`還差 ${fmtNum(goalMl-total)} ml`;
+    bar.classList.remove('celebrate');
+    if(justDone){ void bar.offsetWidth; bar.classList.add('celebrate'); }
+  }
+
+  // ── 副食品：新食材觀察提醒 ──
   function foodList(r){ return String(r.food||'').split(/[、,，]/).map(x=>x.trim()).filter(Boolean); }
-  function renderSolidSummary(){
-    const box=document.getElementById('solidSummary');
-    if(!currentBabyId){ box.style.display='none'; return; }
-    const solids=getViewDateRecords(true).filter(isSolid);
-    let html='';
-    if(solids.length){
-      const g=sumAmount(solids);
-      const foods=[...new Set(solids.flatMap(foodList))];
-      html+=`🥣 副食品 <b>${solids.length} 次</b>${g>0?`・<b>${g} g</b>`:''}${foods.length?`・${escHtml(foods.join('、'))}`:''}`;
-    }
+  function renderSolidWatch(){
+    const box=$('solidWatch');
+    if(!currentBabyId){ box.hidden=true; return; }
     // 新食材：從第一次吃那天起觀察 NEW_FOOD_WATCH_DAYS 天（以檢視的日期為準）
     const v0=new Date(viewDate.getFullYear(),viewDate.getMonth(),viewDate.getDate()).getTime();
-    const watching=[];
+    const byDay={};
     babyRecords().filter(r=>isSolid(r)&&r.newFood).forEach(r=>{
       const d=new Date(r.time); const d0=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
       const day=Math.round((v0-d0)/86400000)+1;
-      if(day>=1&&day<=NEW_FOOD_WATCH_DAYS) foodList(r).forEach(f=>watching.push(`${f}（第 ${day} 天）`));
+      if(day>=1&&day<=NEW_FOOD_WATCH_DAYS) foodList(r).forEach(f=>(byDay[day]||(byDay[day]=new Set())).add(f));
     });
-    if(watching.length) html+=`<div class="solid-watch">👀 新食材觀察中：${escHtml([...new Set(watching)].join('、'))}，留意起疹、腹瀉、嘔吐</div>`;
-    box.innerHTML=html; box.style.display=html?'block':'none';
+    const days=Object.keys(byDay).map(Number).sort((a,b)=>a-b);
+    if(!days.length){ box.hidden=true; return; }
+    box.hidden=false;
+    box.innerHTML=`${ic('eye')}<div><b>新食材觀察中</b>${days.map(d=>`<div>第 ${d} 天　${escHtml([...byDay[d]].join('、'))}</div>`).join('')}<small>留意有沒有起疹、腹瀉、嘔吐</small></div>`;
   }
 
   // ── 距上次餵奶 ──
+  let lastFeedHtml='';
   function renderLastFeed(){
-    const box=document.getElementById('lastFeed');
+    const box=$('lastFeed');
     const last=getLastRecord();
-    if(!currentBabyId||!last){ box.style.display='none'; return; }
-    box.style.display='flex';
+    if(!currentBabyId||!last){ box.hidden=true; return; }
+    box.hidden=false;
     const mins=Math.max(0,Math.floor((Date.now()-new Date(last.time).getTime())/60000));
     const h=Math.floor(mins/60),m=mins%60;
-    let txt;
-    if(mins<1) txt='剛剛';
-    else if(h===0) txt=`${m} 分鐘`;
-    else if(h<48) txt=`${h} 小時 ${m} 分`;
-    else txt=`${Math.floor(h/24)} 天`;
-    document.getElementById('lastFeedAgo').textContent=txt;
+    let html;
+    if(mins<1) html='<b class="txt">剛剛</b>';
+    else if(h===0) html=`<b>${m}</b><span>分鐘</span>`;
+    else if(h<48) html=`<b>${h}</b><span>小時</span><b>${m}</b><span>分</span>`;
+    else html=`<b>${Math.floor(h/24)}</b><span>天</span>`;
+    if(html!==lastFeedHtml){ $('lastFeedAgo').innerHTML=html; lastFeedHtml=html; }
     const d=new Date(last.time);
     const dayLabel=dayKey(d)===dayKey(new Date())?'':(dayKey(d)===dayKey(new Date(Date.now()-86400000))?'昨天 ':`${d.getMonth()+1}/${d.getDate()} `);
-    const what=last.feedType==='breast'?'🤱 母乳':'🍼 '+(last.brand||'奶粉');
-    document.getElementById('lastFeedDetail').textContent=`${dayLabel}${formatTime(last.time)}・${last.amount} ml・${what}`;
+    const what=last.feedType==='breast'?'母乳':(last.brand||'奶粉');
+    $('lastFeedDetail').textContent=`${dayLabel}${formatTime(last.time)}・${last.amount} ml・${what}`;
     box.classList.toggle('warn',h>=LAST_FEED_WARN_HOURS);
   }
 
   // ── 奶量圖表 ──
-  window.setChartDays=function(n){ chartDays=n; lsSet('baby_chart_days',String(n)); renderChartTabs(); renderChart(); }
+  function setChartDays(n){ chartDays=n; lsSet('baby_chart_days',String(n)); renderChartTabs(); renderChart(); }
   function renderChartTabs(){
-    document.querySelectorAll('.chart-tab').forEach(el=>el.classList.toggle('active',parseInt(el.dataset.days)===chartDays));
+    const seg=$('chartSeg');
+    seg.style.setProperty('--i',chartDays===30?1:0);
+    seg.querySelectorAll('.seg-btn').forEach(el=>el.classList.toggle('active',parseInt(el.dataset.days)===chartDays));
   }
 
+  // 長條：只有最上面那段是圓角
+  function barPath(x,yTop,w,h,r){
+    r=Math.max(0,Math.min(r,w/2,h));
+    return `M${x} ${yTop+h}V${yTop+r}Q${x} ${yTop} ${x+r} ${yTop}H${x+w-r}Q${x+w} ${yTop} ${x+w} ${yTop+r}V${yTop+h}Z`;
+  }
+
+  let chartSig='';
   function renderChart(){
-    const wrap=document.getElementById('chartWrap');
-    const stats=document.getElementById('chartStats');
-    if(!currentBabyId){ wrap.innerHTML='<div class="chart-empty">新增寶寶後就會顯示圖表</div>'; stats.textContent=''; return; }
+    const wrap=$('chartWrap');
+    const stats=$('chartStats');
+    if(!currentBabyId){ wrap.innerHTML='<div class="chart-empty">新增寶寶後會顯示圖表</div>'; stats.textContent=''; chartSig=''; $('goalLegend').hidden=true; return; }
     // 一次掃過所有紀錄，算出每天奶粉／母乳總量
     const byDay={};
     babyRecords().forEach(r=>{
@@ -833,30 +1043,38 @@
     }
     const withData=days.filter(x=>x.n>0);
     const maxTotal=Math.max(0,...days.map(x=>x.total));
-    if(withData.length===0){ wrap.innerHTML=`<div class="chart-empty">近 ${n} 天還沒有紀錄</div>`; stats.textContent=''; return; }
+    if(withData.length===0){ wrap.innerHTML=`<div class="chart-empty">近 ${n} 天沒有紀錄</div>`; stats.textContent=''; chartSig=''; $('goalLegend').hidden=true; return; }
 
-    const W=340,H=170,padL=34,padR=14,padT=16,padB=22;
+    // 換寶寶或換天數時，長條才重新長出來；一般資料更新不重播
+    const sig=currentBabyId+'|'+n;
+    const grow=sig!==chartSig&&!reduceMotion; chartSig=sig;
+
+    const W=340,H=172,padL=32,padR=6,padT=18,padB=22;
     const plotW=W-padL-padR,plotH=H-padT-padB;
     const yMax=niceCeil(Math.max(maxTotal,goalMl||0,100));
     const y=v=>padT+plotH-(v/yMax)*plotH;
     const slot=plotW/n;
-    const barW=Math.max(3,slot*(n<=7?0.56:0.7));
+    const barW=Math.max(3,slot*(n<=7?0.5:0.64));
     const selKey=dayKey(viewDate);
-    let svg=`<svg viewBox="0 0 ${W} ${H}" class="chart-svg" role="img" aria-label="近 ${n} 天每日奶量">`;
-    // 格線
+    let svg=`<svg viewBox="0 0 ${W} ${H}" class="chart-svg${grow?' grow':''}" role="img" aria-label="近 ${n} 天每日奶量">`;
     for(let i=0;i<=4;i++){
       const v=yMax*i/4, yy=y(v);
       svg+=`<line x1="${padL}" x2="${W-padR}" y1="${yy}" y2="${yy}" class="chart-grid"/>`;
-      svg+=`<text x="${padL-5}" y="${yy+3.5}" class="chart-axis" text-anchor="end">${v}</text>`;
+      if(i%2===0) svg+=`<text x="${padL-6}" y="${yy+3.5}" class="chart-axis" text-anchor="end">${v}</text>`;
     }
     days.forEach((x,i)=>{
       const cx=padL+slot*i+slot/2, bx=cx-barW/2;
       const sel=x.key===selKey;
+      const r=Math.min(4,barW/2.5);
       // 可點擊區（整欄）
-      svg+=`<g class="chart-col${sel?' sel':''}" onclick="chartGoDay(${x.d.getFullYear()},${x.d.getMonth()},${x.d.getDate()})">`;
-      svg+=`<rect x="${padL+slot*i}" y="${padT}" width="${slot}" height="${plotH}" class="chart-hit"/>`;
-      if(x.f>0) svg+=`<rect x="${bx}" y="${y(x.f)}" width="${barW}" height="${y(0)-y(x.f)}" rx="${Math.min(3,barW/3)}" class="chart-bar-f"/>`;
-      if(x.b>0) svg+=`<rect x="${bx}" y="${y(x.f+x.b)}" width="${barW}" height="${y(x.f)-y(x.f+x.b)}" rx="${Math.min(3,barW/3)}" class="chart-bar-b"/>`;
+      svg+=`<g class="chart-col${sel?' sel':''}" data-day="${x.d.getFullYear()},${x.d.getMonth()},${x.d.getDate()}">`;
+      svg+=`<rect x="${padL+slot*i+1}" y="${padT-10}" width="${slot-2}" height="${plotH+10}" rx="5" class="chart-hit"/>`;
+      if(x.total>0){
+        svg+=`<g class="chart-bars" style="--i:${i}">`;
+        if(x.f>0) svg+=`<path d="${barPath(bx,y(x.f),barW,y(0)-y(x.f),x.b>0?0:r)}" class="chart-bar-f"/>`;
+        if(x.b>0) svg+=`<path d="${barPath(bx,y(x.f+x.b),barW,y(x.f)-y(x.f+x.b),r)}" class="chart-bar-b"/>`;
+        svg+='</g>';
+      }
       if(n<=7&&x.total>0) svg+=`<text x="${cx}" y="${y(x.total)-4}" class="chart-val" text-anchor="middle">${x.total}</text>`;
       const showLabel=n<=7||i%5===(n-1)%5;
       if(showLabel){
@@ -867,8 +1085,9 @@
     });
     if(goalMl){
       svg+=`<line x1="${padL}" x2="${W-padR}" y1="${y(goalMl)}" y2="${y(goalMl)}" class="chart-goal"/>`;
-      svg+=`<text x="${W-padR}" y="${y(goalMl)-4}" class="chart-goal-label" text-anchor="end">目標 ${goalMl}</text>`;
     }
+    $('goalLegend').hidden=!goalMl;
+    $('goalLegendText').textContent=`目標 ${goalMl}`;
     svg+='</svg>';
     wrap.innerHTML=svg;
     // 今天還沒過完，不算進平均
@@ -876,88 +1095,96 @@
     const base=done.length?done:withData;
     const avg=Math.round(base.reduce((s,x)=>s+x.total,0)/base.length);
     const avgN=Math.round(base.reduce((s,x)=>s+x.n,0)/base.length*10)/10;
-    stats.textContent=`平均每天 ${avg} ml・${avgN} 次（${base.length} 天有紀錄${done.length?'，不含今天':''}）`;
+    stats.textContent=`平均每天 ${avg} ml・${avgN} 次${done.length?'（不含今天）':''}`;
   }
-  window.chartGoDay=function(y,m,d){ viewDate=new Date(y,m,d); renderDateNav(); renderAll(); }
+  function chartGoDay(y,m,d){
+    setViewDate(new Date(y,m,d));
+    window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'});
+  }
 
   function niceCeil(v){
-    const steps=[100,200,250,400,500,600,800,1000,1200,1500,2000,2500,3000,4000,5000];
+    const steps=[100,200,400,600,800,1000,1200,1600,2000,2400,3000,4000,5000];
     for(const s of steps) if(v<=s) return s;
     return Math.ceil(v/1000)*1000;
   }
 
+  // ── 紀錄清單（時間軸）──
+  function fmtDur(min){ const h=Math.floor(min/60),m=min%60; return h?`${h} 小時${m?` ${m} 分`:''}`:`${m} 分`; }
+
+  let listCtx='', listKeys=new Set();
   function renderList(){
     const all=getViewDateRecords(true).sort((a,b)=>new Date(b.time)-new Date(a.time));
     const recs=all.filter(r=>!isSolid(r)); // 第幾次、間隔只算奶
-    const el=document.getElementById('recordsList');
-    if(!currentBabyId){ el.innerHTML=`<div class="empty-state"><div class="emoji">👶</div><p>請先點上方「＋」新增寶寶</p></div>`; return; }
-    if(all.length===0){ el.innerHTML=`<div class="empty-state"><div class="emoji">🌙</div><p>${isViewingToday()?'今天還沒有餵奶紀錄<br>點上方按鈕新增！':'這天沒有餵奶紀錄'}</p></div>`; return; }
+    const el=$('recordsList');
+    $('listHeader').textContent=isViewingToday()?'今日紀錄':'當日紀錄';
+    $('listCount').textContent=all.length?`${all.length} 筆`:'';
+    // 同一個寶寶、同一天裡多出來的那一筆才播進場動畫
+    const ctx=currentBabyId+'|'+dayKey(viewDate);
+    const sameCtx=ctx===listCtx&&loaded;
+    const prevKeys=listKeys;
+    listCtx=ctx; listKeys=new Set(all.map(r=>r.fbKey));
+    if(!currentBabyId){ el.innerHTML=`<div class="empty">${ic('bottle')}<p>先點上方的「＋」新增寶寶</p></div>`; return; }
+    if(all.length===0){ el.innerHTML=`<div class="empty">${ic('bottle')}<p>${isViewingToday()?'今天還沒有紀錄':'這天沒有紀錄'}</p></div>`; return; }
     el.innerHTML=all.map(r=>{
+      const enter=sameCtx&&!prevKeys.has(r.fbKey)?' enter':'';
+      const actions=`
+          <div class="row-act">
+            <button type="button" class="icon-btn" aria-label="修改" data-act="edit" data-key="${escHtml(r.fbKey)}">${ic('pencil')}</button>
+            <button type="button" class="icon-btn" aria-label="刪除" data-act="delete" data-key="${escHtml(r.fbKey)}">${ic('trash')}</button>
+          </div>`;
       if(isSolid(r)){
         const foods=foodList(r);
-        const amt=Number(r.amount)>0?`${escHtml(r.amount)} g　`:'';
+        const sub=['副食品',Number(r.amount)>0?`${escHtml(r.amount)} g`:'',r.note?escHtml(r.note):''].filter(Boolean).join('・');
         return `
-        <div class="record-card">
-          <div class="record-icon solid">🥣</div>
-          <div class="record-info">
-            <div class="record-time">${formatTime(r.time)}</div>
-            <div class="record-amount solid">${amt}🥣 副食品${r.newFood?'<span class="tag-new">🆕 新食材</span>':''}</div>
-            ${foods.length||r.note?`<div class="record-meta">${[foods.length?'🥕 '+escHtml(foods.join('、')):'',r.note?'📝 '+escHtml(r.note):''].filter(Boolean).join('　')}</div>`:''}
-          </div>
-          <div class="record-actions">
-            <button class="btn-icon btn-edit" aria-label="修改" data-act="edit" data-id="${escHtml(r.id)}">✏️</button>
-            <button class="btn-icon btn-delete" aria-label="刪除" data-act="delete" data-id="${escHtml(r.id)}">🗑️</button>
-          </div>
+        <div class="row solid${enter}" data-key="${escHtml(r.fbKey)}">
+          <time class="row-time">${formatTime(r.time)}</time>
+          <span class="row-ic">${ic('bowl')}</span>
+          <div class="row-main"><span class="row-food">${escHtml(foods.join('、')||'副食品')}</span>${r.newFood?'<span class="tag">新食材</span>':''}</div>${actions}
+          <div class="row-sub">${sub}</div>
         </div>`;
       }
       const i=recs.indexOf(r);
       const isBreast=r.feedType==='breast';
-      const icon=isBreast?'🤱':'🍼';
-      const meta=isBreast?[r.note?'📝 '+escHtml(r.note):''].filter(Boolean).join('')
-        :[r.brand?'🏷️ '+escHtml(r.brand):'',r.note?'📝 '+escHtml(r.note):''].filter(Boolean).join('　');
       // 與下一筆（較早）的間隔
       const prev=recs[i+1];
       const gap=prev?Math.round((new Date(r.time)-new Date(prev.time))/60000):null;
-      const gapTxt=gap!=null&&gap>0?`<span class="record-gap">間隔 ${gap>=60?Math.floor(gap/60)+' 小時 ':''}${gap%60?gap%60+' 分':''}</span>`:'';
+      const sub=[`第 ${recs.length-i} 次`,gap!=null&&gap>0?`隔 ${fmtDur(gap)}`:'',r.note?escHtml(r.note):''].filter(Boolean).join('・');
       return `
-        <div class="record-card">
-          <div class="record-icon ${isBreast?'breast':'formula'}">${icon}</div>
-          <div class="record-info">
-            <div class="record-time">${formatTime(r.time)}<span class="record-nth">第 ${recs.length-i} 次</span>${gapTxt}</div>
-            <div class="record-amount ${isBreast?'breast':'formula'}">${escHtml(r.amount)} ml　${isBreast?'🤱 母乳':'🍼 奶粉'}</div>
-            ${meta?`<div class="record-meta">${meta}</div>`:''}
-          </div>
-          <div class="record-actions">
-            <button class="btn-icon btn-edit" aria-label="修改" data-act="edit" data-id="${escHtml(r.id)}">✏️</button>
-            <button class="btn-icon btn-delete" aria-label="刪除" data-act="delete" data-id="${escHtml(r.id)}">🗑️</button>
-          </div>
+        <div class="row ${isBreast?'breast':'formula'}${enter}" data-key="${escHtml(r.fbKey)}">
+          <time class="row-time">${formatTime(r.time)}</time>
+          <span class="row-ic">${ic(isBreast?'drop':'bottle')}</span>
+          <div class="row-main"><b>${escHtml(r.amount)}</b><span class="u">ml</span><span class="row-kind">${isBreast?'母乳':'奶粉'+(r.brand?'・'+escHtml(r.brand):'')}</span></div>${actions}
+          <div class="row-sub">${sub}</div>
         </div>`;
     }).join('');
   }
 
-  // ── Baby Bar ──
+  // ── 寶寶列 ──
   function renderBabyBar(){
-    const bar=document.getElementById('babyBar');
-    const addBtn=bar.querySelector('.btn-add-baby');
-    bar.querySelectorAll('.baby-tab').forEach(el=>el.remove());
+    const bar=$('babyBar');
+    const addBtn=bar.querySelector('.baby-add');
+    bar.querySelectorAll('.baby-chip').forEach(el=>el.remove());
+    $('babyAddText').hidden=babies.length>0;
     babies.forEach(b=>{
       const active=b.id===currentBabyId;
-      const tab=document.createElement('div');
-      tab.className='baby-tab'+(active?' active':'');
-      tab.innerHTML=`<span>${escHtml(b.avatar||'👶')}</span>${escHtml(b.name)}${active?'<span class="baby-edit" aria-label="編輯">✏️</span>':''}`;
+      const chip=document.createElement('button');
+      chip.type='button';
+      chip.className='baby-chip'+(active?' active':'');
+      chip.setAttribute('aria-pressed',String(active));
+      chip.innerHTML=`<span class="baby-av">${escHtml(b.avatar||'👶')}</span><span>${escHtml(b.name)}</span>${active?ic('pencil','xs'):''}`;
       // 點未選的寶寶 = 切換；點已選的寶寶 = 編輯名字與頭像
-      tab.onclick=()=>{
+      chip.onclick=()=>{
         if(b.id===currentBabyId){ openBabyModal(b.id); return; }
         setCurrentBaby(b.id); renderBabyBar(); renderAll();
       };
-      tab.oncontextmenu=e=>{ e.preventDefault(); openBabyModal(b.id); };
-      bar.insertBefore(tab,addBtn);
+      chip.oncontextmenu=e=>{ e.preventDefault(); openBabyModal(b.id); };
+      bar.insertBefore(chip,addBtn);
     });
   }
 
-  // ── Feed Type ──
+  // ── 類型切換 ──
   let savedMilkAmount=120;
-  window.setFeedType=function(type){
+  function setFeedType(type){
     const prev=currentFeedType;
     currentFeedType=type;
     // 新增時切到副食品：份量歸零；切回奶：恢復原本奶量（修改舊紀錄時不動數值）
@@ -965,149 +1192,154 @@
       if(type==='solid'&&prev!=='solid'){ savedMilkAmount=currentAmount; setAmount(0); }
       else if(type!=='solid'&&prev==='solid'){ setAmount(savedMilkAmount||120); }
     }
-    document.getElementById('typeFormula').className='feed-type-btn formula'+(type==='formula'?' active':'');
-    document.getElementById('typeBreast').className='feed-type-btn breast'+(type==='breast'?' active':'');
-    document.getElementById('typeSolid').className='feed-type-btn solid'+(type==='solid'?' active':'');
-    document.getElementById('brandSection').style.display=type==='formula'?'block':'none';
-    document.getElementById('foodSection').style.display=type==='solid'?'block':'none';
+    $('typeSeg').style.setProperty('--i',Math.max(0,TYPES.indexOf(type)));
+    TYPES.forEach(t=>$('type'+t[0].toUpperCase()+t.slice(1)).classList.toggle('active',t===type));
     const solid=type==='solid';
-    document.getElementById('amountLabel').textContent=solid?'⚖️ 份量（g，可不填）':'🍼 奶量（ml）';
-    document.getElementById('amountUnit').textContent=solid?'g':'ml';
-    document.getElementById('inputNote').placeholder=solid?'例：吃很好、吐出來、嘴邊紅紅的…':'例：喝得很好、有溢奶…';
+    $('recordBody').classList.toggle('solid',solid);
+    $('brandSection').hidden=type!=='formula';
+    $('foodSection').hidden=!solid;
+    $('amountLabel').textContent=solid?'份量':'奶量';
+    $('amountLabelHint').textContent=solid?'可不填':'';
+    $('amountUnit').textContent=solid?'g':'ml';
+    $('inputNote').placeholder=solid?'例：吃得很好、吐出來、嘴邊紅紅的':'例：喝得很好、有溢奶';
   }
 
-  // ── Food chips（副食品，可多選）──
+  // ── 食材（副食品，可多選）──
   function buildFoodChips(){
-    document.getElementById('foodChips').innerHTML=FOODS.map(f=>
-      `<div class="brand-chip food-chip" onclick="toggleFood('${f}')">${f}</div>`).join('');
+    $('foodChips').innerHTML=FOODS.map(f=>`<button type="button" class="chip">${f}</button>`).join('');
   }
-  function getFoodInput(){ return foodList({food:document.getElementById('inputFood').value}); }
-  window.toggleFood=function(f){
+  function getFoodInput(){ return foodList({food:$('inputFood').value}); }
+  function toggleFood(f){
     const list=getFoodInput(); const i=list.indexOf(f);
     if(i>=0) list.splice(i,1); else list.push(f);
-    document.getElementById('inputFood').value=list.join('、');
+    $('inputFood').value=list.join('、');
     syncFoodChips();
   }
-  window.syncFoodChips=function(){
+  function syncFoodChips(){
     const list=getFoodInput();
-    document.querySelectorAll('.food-chip').forEach(c=>c.classList.toggle('selected',list.includes(c.textContent)));
+    document.querySelectorAll('#foodChips .chip').forEach(c=>c.classList.toggle('selected',list.includes(c.textContent)));
   }
   function setFoodFields(food,isNew){
-    document.getElementById('inputFood').value=food||'';
-    document.getElementById('inputNewFood').checked=!!isNew;
+    $('inputFood').value=food||'';
+    $('inputNewFood').checked=!!isNew;
     syncFoodChips();
   }
 
-  // ── Brand chips ──
+  // ── 品牌 ──
   function buildBrandChips(){
-    document.getElementById('brandChips').innerHTML=BRANDS.map(b=>
-      `<div class="brand-chip" onclick="selectBrand(this,'${b}')">${b}</div>`
-    ).join('');
+    $('brandChips').innerHTML=BRANDS.map(b=>`<button type="button" class="chip">${b}</button>`).join('');
+  }
+  function syncBrandChips(){
+    const v=$('inputBrand').value.trim();
+    document.querySelectorAll('#brandChips .chip').forEach(c=>c.classList.toggle('selected',!!v&&c.textContent===v));
   }
 
-  // ── Avatar grids ──
+  // ── 頭像 ──
   function buildAvatarGrids(){
-    document.getElementById('emojiGridBaby').innerHTML=AVATARS_BABY.map(e=>
-      `<div class="emoji-opt${e===selectedAvatar?' selected':''}" onclick="selectAvatar(this,'${e}')">${e}</div>`).join('');
-    document.getElementById('emojiGridOther').innerHTML=AVATARS_OTHER.map(e=>
-      `<div class="emoji-opt${e===selectedAvatar?' selected':''}" onclick="selectAvatar(this,'${e}')">${e}</div>`).join('');
+    $('emojiGridBaby').innerHTML=AVATARS_BABY.map(e=>`<button type="button" class="avatar">${e}</button>`).join('');
+    $('emojiGridOther').innerHTML=AVATARS_OTHER.map(e=>`<button type="button" class="avatar">${e}</button>`).join('');
+    syncAvatars();
   }
+  function syncAvatars(){ document.querySelectorAll('.avatar').forEach(a=>a.classList.toggle('selected',a.textContent===selectedAvatar)); }
 
-  // ── Record Modal ──
-  window.openModal=function(){
-    if(!currentBabyId){ showToast('⚠️ 請先新增寶寶'); return; }
+  // ── 新增／修改紀錄 ──
+  function openModal(){
+    if(!currentBabyId){ showToast('請先新增寶寶'); return; }
     editingRecordId=null;
     currentFeedType='formula';
-    document.getElementById('modalTitle').textContent='新增紀錄';
+    $('modalTitle').textContent=isViewingToday()?'新增紀錄':'補登紀錄';
     // 補登過去日期時，預設時間放在那天的現在時刻
     const now=new Date();
     const t=isViewingToday()?now:new Date(viewDate.getFullYear(),viewDate.getMonth(),viewDate.getDate(),now.getHours(),now.getMinutes());
-    document.getElementById('inputTime').value=toLocalISO(t);
+    $('inputTime').value=toLocalISO(t);
+    $('inputTime').max=toLocalISO(now);
     // 預設帶入上一筆的類型、奶量、品牌
     const last=getLastRecord();
     setAmount(last?Number(last.amount)||120:120);
-    const brand=last&&last.feedType!=='breast'?(last.brand||''):'';
-    document.getElementById('inputBrand').value=brand;
-    document.getElementById('inputNote').value='';
-    clearChips();
-    document.querySelectorAll('.brand-chip').forEach(c=>{ if(brand&&c.textContent===brand) c.classList.add('selected'); });
+    $('inputBrand').value=last&&last.feedType!=='breast'?(last.brand||''):'';
+    $('inputNote').value='';
+    syncBrandChips();
     setFoodFields('',false);
     setFeedType(last?.feedType==='breast'?'breast':'formula');
-    document.getElementById('modalOverlay').classList.add('open');
+    openOverlay($('modalOverlay'));
   }
 
-  window.openEditModal=function(id){
-    const r=records.find(rec=>rec.id===id); if(!r) return;
-    editingRecordId=id;
-    document.getElementById('modalTitle').textContent='修改紀錄';
-    document.getElementById('inputTime').value=String(r.time).slice(0,16);
+  // key 是資料庫的鍵（fbKey），沒有 id 欄位的舊紀錄也找得到
+  function openEditModal(key){
+    const r=records.find(rec=>rec.fbKey===key); if(!r) return;
+    editingRecordId=key;
+    $('modalTitle').textContent='修改紀錄';
+    $('inputTime').value=String(r.time).slice(0,16);
+    $('inputTime').max=toLocalISO(new Date());
     setAmount(Number(r.amount)||0,null,true);
-    document.getElementById('inputBrand').value=r.brand||'';
-    document.getElementById('inputNote').value=r.note||'';
-    clearChips();
-    document.querySelectorAll('.brand-chip').forEach(c=>{ if(c.textContent===r.brand) c.classList.add('selected'); });
+    $('inputBrand').value=r.brand||'';
+    $('inputNote').value=r.note||'';
+    syncBrandChips();
     setFoodFields(r.food,r.newFood);
     setFeedType(r.feedType||'formula');
-    document.getElementById('modalOverlay').classList.add('open');
+    openOverlay($('modalOverlay'));
   }
-
-  window.closeModal=function(){ document.getElementById('modalOverlay').classList.remove('open'); editingRecordId=null; }
-  window.handleOverlayClick=e=>{ if(e.target===document.getElementById('modalOverlay')) closeModal(); }
 
   // raw=true：保留原本數值（修改舊紀錄時不改動奶量）
   function setAmount(v,src,raw){
     v=Number(v)||0;
+    const before=currentAmount;
     currentAmount=raw?v:Math.max(0,Math.min(999,Math.round(v)));
     amountTouched=!raw;
-    if(src!=='input') document.getElementById('amountDisplay').value=currentAmount;
-    if(src!=='slider') document.getElementById('amountSlider').value=Math.min(500,currentAmount);
+    if(src!=='input') $('amountDisplay').value=currentAmount;
+    fitAmount();
+    const s=$('amountSlider');
+    if(src!=='slider') s.value=Math.min(SLIDER_MAX,currentAmount);
+    s.style.setProperty('--p',Math.min(100,currentAmount/SLIDER_MAX*100)+'%');
+    if(src==='step'&&before!==currentAmount&&!reduceMotion){ const n=$('amountNum'); n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); }
   }
-  window.onAmountSlide=v=>setAmount(Number(v),'slider');
-  window.onAmountType=function(val){ const n=parseInt(val,10); if(!isNaN(n)) setAmount(n,'input'); }
-  window.commitAmountInput=function(){
-    const el=document.getElementById('amountDisplay');
+  // 輸入框寬度跟著位數走，單位才會貼著數字
+  function fitAmount(){ const el=$('amountDisplay'); el.style.width=(Math.min(4,Math.max(1,String(el.value).length))*0.62+0.2)+'em'; }
+  function onAmountType(val){ const n=parseInt(val,10); if(!isNaN(n)) setAmount(n,'input'); }
+  function commitAmountInput(){
+    const el=$('amountDisplay');
     if(parseFloat(el.value)===currentAmount) return; // 只是點一下沒改：保留原值（修改舊紀錄時不動奶量）
     const n=parseInt(el.value,10);
     if(isNaN(n)){ el.value=currentAmount; return; }
     setAmount(n);
   }
-  window.changeAmount=d=>{ document.getElementById('amountDisplay').blur(); setAmount(currentAmount+d); };
-  window.selectBrand=function(el,brand){ clearChips(); el.classList.add('selected'); document.getElementById('inputBrand').value=brand; }
-  function clearChips(){ document.querySelectorAll('#brandChips .brand-chip').forEach(c=>c.classList.remove('selected')); }
+  function changeAmount(d){ $('amountDisplay').blur(); setAmount(currentAmount+d,'step'); }
 
-  window.saveRecord=function(){
-    if(!db){ showToast('⚠️ 尚未連線，請稍後再試'); return; }
-    const time=document.getElementById('inputTime').value;
+  function saveRecord(){
+    if(!db){ showToast('尚未連線，請稍後再試'); return; }
+    const time=$('inputTime').value;
     const solid=currentFeedType==='solid';
-    const brand=currentFeedType==='formula'?document.getElementById('inputBrand').value.trim():'';
-    const note=document.getElementById('inputNote').value.trim();
+    const brand=currentFeedType==='formula'?$('inputBrand').value.trim():'';
+    const note=$('inputNote').value.trim();
     const food=solid?getFoodInput().join('、'):'';
-    const newFood=solid&&document.getElementById('inputNewFood').checked;
-    if(!time){ showToast('⚠️ 請填寫時間'); return; }
+    const newFood=solid&&$('inputNewFood').checked;
+    if(!time){ showToast('請填寫時間'); return; }
     const tMs=new Date(time).getTime();
-    if(isNaN(tMs)){ showToast('⚠️ 時間格式不對'); return; }
-    if(tMs>Date.now()+5*60000){ showToast('⚠️ 時間不能晚於現在'); return; }
-    if(solid&&!food){ showToast('⚠️ 請選擇或輸入吃了什麼'); return; }
-    if(!solid&&!(currentAmount>0)){ showToast('⚠️ 請選擇奶量'); return; }
+    if(isNaN(tMs)){ showToast('時間格式不對'); return; }
+    if(tMs>Date.now()+5*60000){ showToast('時間不能晚於現在'); return; }
+    if(solid&&!food){ showToast('請選擇或輸入吃了什麼'); return; }
+    if(!solid&&!(currentAmount>0)){ showToast('請選擇奶量'); return; }
     const extra=solid?{food,newFood}:{};
+    const kind=solid?'副食品':currentFeedType==='breast'?'母乳':'奶粉';
+
+    // 紀錄的日期和正在看的不同天時，先跳到那天，免得看起來像沒存到
+    const td=new Date(tMs);
+    if(dayKey(td)!==dayKey(viewDate)) setViewDate(new Date(td.getFullYear(),td.getMonth(),td.getDate()));
 
     if(editingRecordId){
-      const old=records.find(rec=>rec.id===editingRecordId);
+      const old=records.find(rec=>rec.fbKey===editingRecordId);
       if(old?.fbKey){
         // 保留原紀錄的所有欄位，只覆蓋在表單裡改過的欄位
         const {fbKey,...keep}=old;
         if(!solid){ delete keep.food; delete keep.newFood; }
         fbWrite(set(ref(db,'records/'+fbKey),{...keep,time,amount:amountTouched?currentAmount:keep.amount,brand,note,feedType:currentFeedType,...extra}));
       }
-      showToast(savedMsg('✅ 已更新紀錄'));
+      showToast(savedMsg('已更新'));
     } else {
       addRecord({time,amount:currentAmount,brand,note,feedType:currentFeedType,...extra});
-      showToast(savedMsg(solid?'🥣 已新增副食品紀錄':currentFeedType==='breast'?'🤱 已新增母乳紀錄':'🍼 已新增奶粉紀錄'));
+      showToast(savedMsg(solid?'已新增副食品':`已新增 ${currentAmount} ml ${kind}`));
     }
-    closeModal();
-    // 紀錄的日期和正在看的不同天時，跳到那天，免得看起來像沒存到
-    const td=new Date(tMs);
-    if(dayKey(td)!==dayKey(viewDate)){ viewDate=new Date(td.getFullYear(),td.getMonth(),td.getDate()); renderDateNav(); renderAll(); }
+    closeOverlay($('modalOverlay'));
   }
 
   function addRecord({time,amount,brand,note,feedType,...extra}){
@@ -1119,11 +1351,12 @@
 
   // ── 一鍵重複上一筆 ──
   let repeatLockUntil=0;
-  window.repeatLast=function(){
-    if(!db){ showToast('⚠️ 尚未連線，請稍後再試'); return; }
+  function repeatLast(){
+    if(!db){ showToast('尚未連線，請稍後再試'); return; }
     const last=getLastRecord(); if(!last) return;
     if(Date.now()<repeatLockUntil) return; // 防連點
     repeatLockUntil=Date.now()+1500;
+    const btn=$('repeatBtn'); btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin');
     const {newRef}=addRecord({
       time:toLocalISO(new Date()),
       amount:Number(last.amount)||0,
@@ -1131,51 +1364,53 @@
       note:'',
       feedType:last.feedType==='breast'?'breast':'formula'
     });
-    showToast(online?`✅ 已新增 ${last.amount} ml`:`離線中，已先記下 ${last.amount} ml`,{label:'復原',fn:()=>{ fbWrite(remove(newRef)); showToast('↩️ 已復原'); }});
+    showToast(online?`已新增 ${last.amount} ml`:`離線中，已先記下 ${last.amount} ml`,{label:'復原',fn:()=>{ fbWrite(remove(newRef)); showToast('已復原'); }});
   }
 
-  // ── Baby Modal ──
-  window.openBabyModal=function(babyId=null){
+  // ── 寶寶 ──
+  function openBabyModal(babyId=null){
     editingBabyId=babyId;
     const baby=babyId?babies.find(b=>b.id===babyId):null;
-    document.getElementById('babyModalTitle').textContent=baby?`編輯「${baby.name}」`:'新增寶寶';
-    document.getElementById('inputBabyName').value=baby?baby.name:'';
+    $('babyModalTitle').textContent=baby?'編輯寶寶':'新增寶寶';
+    $('inputBabyName').value=baby?baby.name:'';
     selectedAvatar=baby?(baby.avatar||'👶'):'👶';
-    buildAvatarGrids();
-    document.getElementById('babyModalOverlay').classList.add('open');
+    syncAvatars();
+    openOverlay($('babyModalOverlay'));
   }
-  window.closeBabyModal=function(){ document.getElementById('babyModalOverlay').classList.remove('open'); editingBabyId=null; }
-  window.handleBabyOverlayClick=e=>{ if(e.target===document.getElementById('babyModalOverlay')) closeBabyModal(); }
-  window.selectAvatar=function(el,emoji){ document.querySelectorAll('.emoji-opt').forEach(e=>e.classList.remove('selected')); el.classList.add('selected'); selectedAvatar=emoji; }
-  window.saveBaby=function(){
-    if(!db){ showToast('⚠️ 尚未連線，請稍後再試'); return; }
-    const name=document.getElementById('inputBabyName').value.trim();
-    if(!name){ showToast('⚠️ 請輸入寶寶名字'); return; }
+  function saveBaby(){
+    if(!db){ showToast('尚未連線，請稍後再試'); return; }
+    const name=$('inputBabyName').value.trim();
+    if(!name){ showToast('請輸入寶寶的名字'); return; }
     if(editingBabyId){
       const b=babies.find(b=>b.id===editingBabyId);
       if(b?.fbKey){
         const {fbKey,...keep}=b;
         fbWrite(set(ref(db,'babies/'+fbKey),{...keep,name,avatar:selectedAvatar}));
       }
-      showToast('✅ 已更新寶寶資料');
+      showToast('已更新');
     } else {
       const newBaby={id:uuid(),name,avatar:selectedAvatar};
       fbWrite(push(ref(db,'babies'),newBaby));
       // push 會同步觸發畫面更新（那時還是舊的寶寶），所以切換後要再重畫一次
       setCurrentBaby(newBaby.id); renderBabyBar(); renderAll();
-      showToast(`🎉 已新增 ${name}！`);
+      showToast(`已新增 ${name}`);
     }
-    closeBabyModal();
+    closeOverlay($('babyModalOverlay'));
   }
 
-  // ── Delete ──
-  window.askDelete=id=>{ deletingId=id; document.getElementById('confirmOverlay').classList.add('open'); }
-  window.closeConfirm=()=>{ document.getElementById('confirmOverlay').classList.remove('open'); deletingId=null; }
-  window.confirmDelete=function(){
-    if(!deletingId) return;
-    const r=records.find(rec=>rec.id===deletingId);
-    if(r?.fbKey) fbWrite(remove(ref(db,'records/'+r.fbKey)),'⚠️ 刪除失敗，請檢查網路');
-    closeConfirm(); showToast('🗑️ 已刪除紀錄');
+  // ── 刪除 ──
+  function askDelete(key){ deletingId=key; openOverlay($('confirmOverlay')); }
+  function confirmDelete(){
+    const id=deletingId;
+    closeOverlay($('confirmOverlay'));
+    if(!id) return;
+    const r=records.find(rec=>rec.fbKey===id);
+    if(!r) return;
+    const doRemove=()=>fbWrite(remove(ref(db,'records/'+r.fbKey)),'刪除失敗，請檢查網路');
+    // 先讓那一列滑出去，再真的刪除
+    const row=[...document.querySelectorAll('#recordsList .row')].find(el=>el.dataset.key===r.fbKey);
+    if(row&&!reduceMotion){ row.classList.add('leave'); setTimeout(doRemove,200); } else doRemove();
+    showToast('已刪除');
   }
 
   // ── Helpers ──
@@ -1186,17 +1421,17 @@
   function dayKey(d){ return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }
   function toLocalISO(d){ return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,16); }
   function formatTime(iso){ return new Date(iso).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false}); }
-  function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
   function lsGet(k){ try{ return localStorage.getItem(k); }catch{ return null; } }
   function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch{} }
   let toastTimer=null;
   function showToast(msg,action){
-    const el=document.getElementById('toast');
+    const el=$('toast');
     el.innerHTML='';
     const span=document.createElement('span'); span.textContent=msg; el.appendChild(span);
     if(action){
       const btn=document.createElement('button');
-      btn.className='toast-action'; btn.textContent=action.label;
+      btn.type='button'; btn.className='toast-action'; btn.textContent=action.label;
       btn.onclick=()=>{ el.classList.remove('show'); action.fn(); };
       el.appendChild(btn);
     }
@@ -1205,7 +1440,6 @@
     clearTimeout(toastTimer);
     toastTimer=setTimeout(()=>el.classList.remove('show'),action?5000:2800);
   }
-  window.showToast=showToast;
 
   init();
   if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
